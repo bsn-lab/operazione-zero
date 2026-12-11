@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITOLO__</title>
+<meta name="claude:search" content="Escape room digitale sulla crittografia per una classe: ogni gruppo decifra sette messaggi dell'hacker ZERO per sbloccare il registro elettronico. Ogni stanza spiega un cifrario o un codice (Cesare, forza bruta, binario, Vigenère, Morse, scitala) e offre uno strumento interattivo, un aiuto a pagamento e un controllo della risposta. Un grande lucchetto con un perno per stanza segna i progressi; alla fine compare un codice di uscita per il docente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* VOICE occasion: a classroom game for 17-year-olds, tense but friendly
+   IDEA the school register locked by a hacker: a padlock with one pin per room
+   PICTURE the padlock, its pins turning from red to blue as rooms are solved
+   COLOUR white ground, ink, signal red (locked), electric blue (open), note-paper yellow for messages
+   TYPE Archivo 800 display + Inter text + JetBrains Mono for cipher letters
+   LAYOUT top bar with timer; room = explanation column left, message and tools right; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1013);--ink:light-dark(#121417,#eef0f3);--mute:light-dark(#596070,#9ba4b3);--line:light-dark(#dde1e7,#2b3038);--panel:light-dark(#f3f4f7,#171a20);--red:light-dark(#d62839,#ff5d6a);--blue:light-dark(#2347d9,#86a0ff);--paper:light-dark(#fff3bf,#2a2614);--paperline:light-dark(#efd97a,#4a4220);--ok:light-dark(#0f7a43,#4fd18b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.btn{min-height:46px;padding:10px 20px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.brand{font-family:Archivo,sans-serif;font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px}
+.brand svg{width:30px;height:36px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.timer{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:22px;white-space:nowrap}
+.timer.late{color:var(--red)}
+.pins{display:flex;gap:6px}
+.pins i{width:10px;height:22px;border-radius:5px;background:var(--red)}
+.pins i.on{background:var(--blue)}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand" id="brand"></div>
+  <span class="chip" id="gchip" hidden></span>
+  <div class="pins" id="pins" aria-label="Stanze superate"></div>
+  <div class="timer" id="timer" aria-live="off"></div>
+</div></header>
+
+<style>
+.start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(24px,4vw,56px)}
+.start h1{font-size:clamp(40px,6vw,64px)}
+.story{font-size:18px;max-width:60ch;margin:18px 0}
+.rules{margin:0 0 24px;padding-left:20px;max-width:60ch}
+.rules li{margin:4px 0}
+.bigl{display:grid;place-items:center;background:var(--panel);border-radius:20px;padding:24px;min-height:360px}
+.bigl svg{width:min(100%,300px);height:auto}
+.bigl p{margin:8px 0 0;font-weight:700;color:var(--red);font-size:18px}
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.gbtn{min-height:72px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:Archivo,sans-serif;font-weight:800;font-size:22px}
+.gbtn[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--bg));color:var(--blue)}
+@media(max-width:760px){.start{grid-template-columns:1fr}.bigl{min-height:0;order:-1}.bigl svg{width:170px}}
+@media(max-width:420px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style>
+.room{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-block:clamp(20px,3vw,40px)}
+.room h1{font-size:clamp(30px,4vw,44px);margin-bottom:6px}
+.sub{color:var(--mute);font-weight:600;margin:0 0 14px}
+.learn{background:var(--panel);border-radius:14px;padding:18px 20px}
+.learn p{margin:0 0 10px}
+.learn p:last-child{margin:0}
+.ex{font-family:"JetBrains Mono",monospace;font-weight:700}
+.hintbox{margin-top:16px}
+.hint{border-left:4px solid var(--blue);padding:10px 14px;background:color-mix(in srgb,var(--blue) 8%,var(--bg));border-radius:0 10px 10px 0;margin-top:10px}
+.note{background:var(--paper);border:1px solid var(--paperline);border-radius:6px;padding:18px 18px 12px;box-shadow:0 2px 0 var(--paperline);margin-bottom:18px}
+.note h2{font-size:18px;margin-bottom:12px}
+.words{display:flex;flex-wrap:wrap;gap:6px 22px}
+.word{display:flex;gap:4px;flex-wrap:nowrap}
+.cell{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cell .c{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:22px;line-height:1.2}
+.cell .k{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--blue);font-weight:700;line-height:1.1}
+.cell input{width:38px;height:44px;text-align:center;font:700 20px "JetBrains Mono",monospace;text-transform:uppercase;border:2px solid var(--paperline);border-radius:6px;background:var(--bg);color:var(--ink);padding:0}
+.cell.bin .c{font-size:18px;letter-spacing:.06em}
+.cell.bin input{width:48px}
+.tool{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px}
+.tool h3{font-size:18px;margin-bottom:10px}
+.scroll{overflow-x:auto;padding-bottom:4px}
+.reg{display:grid;grid-template-columns:repeat(26,minmax(16px,1fr));gap:2px;min-width:440px;font-family:"JetBrains Mono",monospace;font-weight:700}
+.reg span{height:38px;display:grid;place-items:center;border-radius:4px;background:var(--panel);font-size:15px}
+.reg span.lab{background:none;font-family:Inter,sans-serif;font-size:13px;color:var(--mute);justify-content:start;font-weight:600}
+.reg span.ci{background:color-mix(in srgb,var(--blue) 12%,var(--bg));cursor:pointer}
+.reg span.hl{background:var(--blue);color:var(--bg)}
+.kctl{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.kctl button{width:46px;height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:700}
+.kctl output{font:700 26px "JetBrains Mono",monospace;min-width:2ch;text-align:center}
+.slider input{width:100%;height:44px;accent-color:var(--blue)}
+.live{font:700 clamp(18px,2.6vw,26px) "JetBrains Mono",monospace;background:var(--panel);border-radius:10px;padding:14px;overflow-wrap:anywhere;margin-top:8px}
+.tbl{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;font-family:"JetBrains Mono",monospace}
+.tbl span{display:flex;flex-direction:column;align-items:center;background:var(--panel);border-radius:4px;padding:4px 0;font-weight:700;font-size:15px}
+.tbl small{font-size:13px;color:var(--mute);font-weight:500}
+.weights{display:flex;gap:10px;font:700 16px "JetBrains Mono",monospace;margin-bottom:12px;flex-wrap:wrap}
+.weights b{background:var(--panel);border-radius:6px;padding:4px 10px}
+.answer{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.answer input{flex:1 1 220px;height:50px;font:700 20px "JetBrains Mono",monospace;text-transform:uppercase;border:2px solid var(--ink);border-radius:10px;padding:0 14px;background:var(--bg);color:var(--ink)}
+.fb{min-height:26px;margin:10px 0 0;font-weight:600}
+.fb.no{color:var(--red)}
+.fb.yes{color:var(--ok)}
+.won{border:2px solid var(--ok);border-radius:14px;padding:16px 18px;margin-top:6px}
+.won h3{color:var(--ok);font-size:22px;margin-bottom:6px}
+.cell.mor .c{font-size:20px;letter-spacing:.08em;white-space:nowrap}
+.cell.mor input{width:44px}
+.mtbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px;font-family:"JetBrains Mono",monospace}
+.mtbl span{display:flex;justify-content:space-between;gap:8px;background:var(--panel);border-radius:4px;padding:6px 10px;font-weight:700;font-size:15px}
+.mtbl small{font-size:15px;color:var(--blue);letter-spacing:.06em}
+.strip{font:700 clamp(18px,2.4vw,24px) "JetBrains Mono",monospace;letter-spacing:.12em;overflow-wrap:anywhere;margin:0}
+.sgrid{display:grid;gap:3px;width:max-content;font-family:"JetBrains Mono",monospace;font-weight:700}
+.sgrid span{width:38px;height:38px;display:grid;place-items:center;background:var(--panel);border-radius:4px;font-size:18px}
+.sgrid span.col0{background:color-mix(in srgb,var(--blue) 14%,var(--bg))}
+@media(max-width:820px){.room{grid-template-columns:1fr}.tbl{grid-template-columns:repeat(7,minmax(0,1fr))}}
+</style>
+
+<style>
+.end{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,5vw,64px)}
+.end h1{font-size:clamp(40px,6vw,64px);margin-bottom:12px}
+.code{font:700 clamp(30px,5vw,48px) "JetBrains Mono",monospace;background:var(--ink);color:var(--bg);border-radius:14px;padding:18px 22px;display:inline-block;margin:10px 0 16px;white-space:nowrap}
+.facts{margin:0;padding-left:20px}
+@media(max-width:760px){.end{grid-template-columns:1fr}.end .bigl{order:-1}}
+footer{border-top:1px solid var(--line);margin-top:24px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:14px;color:var(--mute);font-size:14px}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;padding:0 4px}
+.ov{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 55%,transparent);display:grid;place-items:start center;padding:24px 12px;overflow:auto;z-index:20}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);border-radius:16px;padding:22px;width:min(100%,960px)}
+.dlg h2{font-size:28px;margin-bottom:12px}
+.dlg table{border-collapse:collapse;width:100%;font-size:15px}
+.dlg th,.dlg td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.dlg td.m{font-family:"JetBrains Mono",monospace;font-weight:700;white-space:nowrap}
+.dlg th{white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.row input{height:46px;font:600 16px Inter,sans-serif;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+</style>
+
+<main id="app" class="wrap"></main>
+
+<footer><div class="wrap"><span>__TITOLO__ · escape room di crittografia</span><button class="link" id="profBtn" type="button">Area docente</button></div></footer>
+
+<div class="ov" id="prof" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="profT">
+  <h2 id="profT">Area docente</h2>
+  <div id="profBody"></div>
+  <div class="row"><button class="btn ghost" id="profClose" type="button">Chiudi</button></div>
+</div></div>
+
+<script>
+{
+// DATA viene inserito da build.js: non modificarlo a mano.
+const DATA = /*__DATA__*/null;
+const ROOMS = DATA.stanze;
+const N = ROOMS.length;
+const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
+const KEY = 'operazione-zero-v2';
+const LIMIT = DATA.minuti * 60 * 1000;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const fnv = s => { let h = 0x811c9dc5; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
+const shift = (s, k) => s.replace(/[A-Z]/g, c => A[(A.indexOf(c) + k + 260) % 26]);
+const morseShow = s => s.replace(/\./g, '·').replace(/-/g, '−');
+
+const fresh = () => ({ g: null, start: null, solved: 0, hints: [], end: null, notes: {}, reg: {}, slide: 0, cols: {} });
+let st = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && typeof s === 'object' ? Object.assign(fresh(), s) : null; } catch (e) { return null; } };
+
+// ---------- lucchetto ----------
+const lockSVG = n => {
+  const w = 12, gap = (132 - N * w) / (N + 1);
+  let pins = '';
+  for (let i = 0; i < N; i++) {
+    const on = i < n, x = 34 + gap + i * (w + gap);
+    pins += `<rect x="${x.toFixed(1)}" y="${on ? 128 : 140}" width="${w}" height="40" rx="6" fill="${on ? 'var(--blue)' : 'var(--red)'}"/>`;
+  }
+  const open = n >= N;
+  return `<svg viewBox="0 -30 200 270" aria-hidden="true">
+    <path d="M52 ${open ? 70 : 108} V70 a48 48 0 0 1 96 0 V108" fill="none" stroke="var(--ink)" stroke-width="18" stroke-linecap="round" transform="${open ? 'translate(0,-26)' : ''}"/>
+    <rect x="22" y="104" width="156" height="124" rx="22" fill="var(--ink)"/>
+    <rect x="34" y="116" width="132" height="64" rx="10" fill="var(--bg)" opacity=".14"/>
+    ${pins}
+    <circle cx="100" cy="204" r="9" fill="var(--bg)" opacity=".35"/>
+  </svg>`;
+};
+
+function header() {
+  $('#brand').innerHTML = lockSVG(st.solved) + esc(DATA.titolo);
+  const gc = $('#gchip');
+  gc.hidden = !st.g; gc.textContent = st.g ? 'Gruppo ' + st.g : '';
+  $('#pins').innerHTML = st.g ? Array.from({ length: N }, (_, i) => `<i class="${i < st.solved ? 'on' : ''}"></i>`).join('') : '';
+  tick();
+}
+function tick() {
+  const t = $('#timer');
+  if (!st.start) { t.textContent = String(DATA.minuti).padStart(2, '0') + ':00'; t.classList.remove('late'); return; }
+  const left = LIMIT - ((st.end || Date.now()) - st.start);
+  const a = Math.abs(left), m = Math.floor(a / 60000), s = Math.floor(a % 60000 / 1000);
+  t.textContent = (left < 0 ? '+' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  t.classList.toggle('late', left < 0);
+}
+
+// ---------- schermata iniziale ----------
+function renderStart() {
+  const G = DATA.gruppi.length;
+  $('#app').innerHTML = `<section class="start">
+    <div>
+      <h1>${esc(DATA.titolo)}</h1>
+      <p class="story">Questa mattina un hacker che si fa chiamare <b>ZERO</b> ha bloccato il registro elettronico della scuola. Niente voti, niente assenze, niente compiti. Per sbloccarlo serve la sua password, e ZERO l'ha nascosta in ${N} messaggi cifrati.</p>
+      <ul class="rules">
+        <li>Avete <b>${DATA.minuti} minuti</b> e <b>${N} stanze</b>: ogni stanza si apre solo quando avete risolto la precedente.</li>
+        <li>In ogni stanza trovate una spiegazione e uno strumento. Non serve sapere nulla prima.</li>
+        <li>Ogni stanza ha un aiuto, ma costa <b>0,5 punti</b>.</li>
+        <li>Ogni gruppo ha messaggi diversi: copiare dagli altri non serve.</li>
+      </ul>
+      <p style="font-weight:700;margin:0 0 10px">Scegliete il vostro gruppo</p>
+      <div class="groups" role="group" aria-label="Gruppo">${Array.from({ length: G }, (_, i) => `<button class="gbtn" type="button" data-g="${i + 1}" aria-pressed="false">Gruppo ${i + 1}</button>`).join('')}</div>
+      <button class="btn" id="go" type="button" disabled>Inizia: parte il tempo</button>
+    </div>
+    <div class="bigl">${lockSVG(0)}<p>Registro bloccato</p></div>
+  </section>`;
+  let pick = null;
+  document.querySelectorAll('.gbtn').forEach(b => b.addEventListener('click', () => {
+    pick = +b.dataset.g;
+    document.querySelectorAll('.gbtn').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('#go').disabled = false;
+  }));
+  $('#go').addEventListener('click', () => { if (!pick) return; st.g = pick; st.start = Date.now(); save(); render(); });
+}
+
+// ---------- pezzi riutilizzabili ----------
+const inputCell = (room, idx) => `<input data-i="${idx}" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Lettera ${idx + 1}" value="${esc((st.notes[room] || [])[idx] || '')}">`;
+function letterCells(text, room, key) {
+  let i = 0;
+  return `<div class="words">${text.split(' ').map(w => `<div class="word">${[...w].map(ch => {
+    const idx = i++;
+    const k = key ? `<span class="k">${key[idx % key.length]}</span>` : '';
+    return `<label class="cell"><span class="c">${esc(ch)}</span>${k}${inputCell(room, idx)}</label>`;
+  }).join('')}</div>`).join('')}</div>`;
+}
+const codeCells = (codes, room, cls) => `<div class="words"><div class="word" style="flex-wrap:wrap;gap:12px">${codes.map((b, idx) => `<label class="cell ${cls}"><span class="c">${esc(b)}</span>${inputCell(room, idx)}</label>`).join('')}</div></div>`;
+const valueTable = (start) => `<div class="tbl">${[...A].map((c, i) => `<span>${c}<small>${i + start}</small></span>`).join('')}</div>`;
+
+function regolo(room, def) {
+  const k = st.reg[room] ?? def;
+  return `<div class="tool"><h3>Il regolo di Cesare</h3>
+    <div class="kctl"><span>Chiave</span><button type="button" id="kminus" aria-label="Chiave meno uno">−</button><output id="kval">${k}</output><button type="button" id="kplus" aria-label="Chiave più uno">+</button></div>
+    <div class="scroll"><div class="reg" id="reg">${[...A].map(c => `<span>${c}</span>`).join('')}${[...A].map((c, i) => `<span class="ci" data-col="${i}">${A[(i + k) % 26]}</span>`).join('')}</div></div>
+    <p style="margin:8px 0 0;font-size:14px;color:var(--mute)">Sopra la lettera in chiaro, sotto in blu la lettera cifrata. Toccate una lettera blu per evidenziare la colonna.</p></div>`;
+}
+function bindRegolo(room, def) {
+  const set = d => {
+    const k = st.reg[room] = ((st.reg[room] ?? def) + d + 26) % 26; save();
+    $('#kval').textContent = k;
+    document.querySelectorAll('#reg .ci').forEach((c, i) => { c.textContent = A[(i + k) % 26]; });
+  };
+  $('#kminus').addEventListener('click', () => set(-1));
+  $('#kplus').addEventListener('click', () => set(1));
+  const reg = $('#reg');
+  reg.addEventListener('click', e => {
+    const c = e.target.closest('.ci'); if (!c) return;
+    const col = +c.dataset.col, was = c.classList.contains('hl');
+    reg.querySelectorAll('span').forEach((s, i) => s.classList.toggle('hl', !was && i % 26 === col));
+  });
+}
+
+function scitalaGrid(ct, cols) {
+  const rows = Math.ceil(ct.length / cols);
+  let cells = '';
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells += `<span class="${c === 0 ? 'col0' : ''}">${esc(ct[c * rows + r] || '')}</span>`;
+  return `<div class="sgrid" style="grid-template-columns:repeat(${cols},38px)">${cells}</div>`;
+}
+
+// ---------- una stanza per ogni tipo ----------
+// Ogni tipo restituisce { note, tool, bind }. Per un nuovo tipo di enigma aggiungere qui una voce.
+const TIPI = {
+  cesare: (P, r, R) => ({ note: letterCells(P.c, r), tool: regolo(r, R.chiaveIniziale), bind: () => bindRegolo(r, R.chiaveIniziale) }),
+  forzabruta: (P, r) => ({
+    note: `<p class="strip">${esc(P.c)}</p>`,
+    tool: `<div class="tool slider"><h3>La macchina che prova tutte le chiavi</h3><div class="kctl"><span>Chiave</span><output id="sval">${st.slide}</output></div>
+      <input type="range" id="slide" min="0" max="25" step="1" value="${st.slide}" aria-label="Chiave">
+      <div class="live" id="sout">${esc(shift(P.c, -st.slide))}</div></div>`,
+    bind: () => $('#slide').addEventListener('input', e => { st.slide = +e.target.value; $('#sval').textContent = st.slide; $('#sout').textContent = shift(P.c, -st.slide); save(); }),
+  }),
+  binario: (P, r) => ({
+    note: codeCells(P.bits, r, 'bin'),
+    tool: `<div class="tool"><h3>Tabella delle lettere</h3><div class="weights"><span>Valori delle colonne:</span><b>16</b><b>8</b><b>4</b><b>2</b><b>1</b></div>${valueTable(1)}</div>`,
+  }),
+  vigenere: (P, r, R) => ({
+    note: letterCells(P.c, r, P.key),
+    noteTitle: ' <span style="font-weight:600;font-family:Inter;font-size:15px">· in blu la chiave</span>',
+    tool: `<div class="tool"><h3>Quanto vale ogni lettera della chiave</h3>${valueTable(0)}</div>` + regolo(r, 0),
+    bind: () => bindRegolo(r, 0),
+  }),
+  morse: (P, r) => ({
+    note: codeCells(P.morse.map(morseShow), r, 'mor'),
+    tool: `<div class="tool"><h3>Tabella del codice Morse</h3><div class="mtbl">${[...A].map(c => `<span>${c}<small>${morseShow(MORSE[c])}</small></span>`).join('')}</div></div>`,
+  }),
+  scitala: (P, r) => {
+    const cols = st.cols[r] ?? 2;
+    return {
+      note: `<p class="strip">${esc(P.c)}</p>`,
+      tool: `<div class="tool"><h3>Il bastone digitale</h3>
+        <div class="kctl"><span>Colonne</span><button type="button" id="cminus" aria-label="Una colonna in meno">−</button><output id="cval">${cols}</output><button type="button" id="cplus" aria-label="Una colonna in più">+</button></div>
+        <div class="scroll" id="sgrid">${scitalaGrid(P.c, cols)}</div>
+        <p style="margin:8px 0 0;font-size:14px;color:var(--mute)">La striscia viene scritta colonna per colonna, dall'alto in basso. Con il numero giusto di colonne, le righe si leggono.</p></div>`,
+      bind: () => {
+        const set = d => { const c = st.cols[r] = Math.min(10, Math.max(2, (st.cols[r] ?? 2) + d)); save(); $('#cval').textContent = c; $('#sgrid').innerHTML = scitalaGrid(P.c, c); };
+        $('#cminus').addEventListener('click', () => set(-1));
+        $('#cplus').addEventListener('click', () => set(1));
+      },
+    };
+  },
+};
+
+function renderRoom() {
+  const r = st.solved + 1, R = ROOMS[r - 1], G = DATA.gruppi[st.g - 1], P = G.rooms[r - 1];
+  const hinted = st.hints.includes(r);
+  const T = TIPI[R.tipo](P, r, R);
+  $('#app').innerHTML = `<section class="room">
+    <div>
+      <h1>${esc(R.nome)}</h1>
+      <p class="sub">Stanza ${r} di ${N}</p>
+      <div class="learn">${R.learn}</div>
+      <div class="hintbox">${hinted ? `<div class="hint"><b>Aiuto:</b> ${esc(R.hint)}</div>` : `<button class="btn ghost" id="hintBtn" type="button">Chiedi un aiuto (−0,5 punti)</button>`}</div>
+    </div>
+    <div>
+      <div class="note"><h2>Messaggio di ZERO${T.noteTitle || ''}</h2>${T.note}</div>
+      ${T.tool}
+      <p style="margin:0 0 10px;font-weight:600">${esc(R.task)}</p>
+      <form class="answer" id="ans" autocomplete="off"><input id="ansIn" aria-label="Risposta" placeholder="Risposta" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Verifica</button></form>
+      <p class="fb" id="fb" aria-live="polite"></p>
+      <div id="wonBox"></div>
+    </div>
+  </section>`;
+
+  document.querySelectorAll('.cell input').forEach(inp => inp.addEventListener('input', () => {
+    inp.value = norm(inp.value).slice(-1);
+    (st.notes[r] = st.notes[r] || [])[+inp.dataset.i] = inp.value; save();
+    if (inp.value) { const all = [...document.querySelectorAll('.cell input')]; const nx = all[all.indexOf(inp) + 1]; if (nx) nx.focus(); }
+  }));
+  if (T.bind) T.bind();
+  const hb = $('#hintBtn');
+  if (hb) hb.addEventListener('click', () => {
+    if (!hb.dataset.sure) { hb.dataset.sure = '1'; hb.textContent = 'Sicuri? Costa 0,5 punti: toccate di nuovo'; return; }
+    st.hints.push(r); save(); renderRoom();
+  });
+  $('#ans').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = norm($('#ansIn').value), fb = $('#fb');
+    if (!v) { fb.className = 'fb no'; fb.textContent = 'Scrivete prima una risposta.'; return; }
+    if (!G.h[r - 1].includes(fnv('zero|' + st.g + '|' + r + '|' + v))) {
+      fb.className = 'fb no'; fb.textContent = 'Non è giusto. Ricontrollate le lettere: basta un errore per cambiare tutto.';
+      return;
+    }
+    if (r === N) { st.solved = N; st.end = Date.now(); save(); render(); window.scrollTo(0, 0); return; }
+    fb.className = 'fb yes'; fb.textContent = 'Esatto!';
+    $('#ans').querySelector('button').disabled = true; $('#ansIn').disabled = true;
+    $('#wonBox').innerHTML = `<div class="won"><h3>Stanza ${r} superata</h3><p style="margin:0 0 12px">${esc(R.after)}</p><button class="btn" id="next" type="button">Vai alla stanza ${r + 1}</button></div>`;
+    st.solved = r; save(); header();
+    $('#next').addEventListener('click', () => { render(); window.scrollTo(0, 0); });
+    $('#next').focus();
+  });
+}
+
+// ---------- fine ----------
+const exitCode = () => `G${st.g}-S${st.solved}-A${st.hints.length}-T${Math.round(((st.end || Date.now()) - st.start) / 60000)}`;
+function renderEnd() {
+  const min = Math.round((st.end - st.start) / 60000);
+  $('#app').innerHTML = `<section class="end">
+    <div class="bigl">${lockSVG(N)}<p style="color:var(--ok)">Registro sbloccato</p></div>
+    <div>
+      <h1>Avete battuto ZERO</h1>
+      <p style="margin:0">Mostrate al prof il vostro codice di uscita:</p>
+      <div class="code" aria-label="Codice di uscita">${esc(exitCode())}</div>
+      <p style="margin:0 0 8px">Tempo: <b>${min} minuti</b> · Aiuti usati: <b>${st.hints.length}</b></p>
+      <p style="font-weight:700;margin:16px 0 6px">Oggi avete usato:</p>
+      <ul class="facts">${ROOMS.filter(R => !R.finale).map(R => `<li>${esc(R.nome)}</li>`).join('')}</ul>
+    </div></section>`;
+}
+
+function render() { header(); if (!st.g) renderStart(); else if (st.solved >= N) renderEnd(); else renderRoom(); }
+
+// ---------- area docente ----------
+let PIN = '';
+const decode = () => { const b = atob(DATA.sol); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i) ^ PIN.charCodeAt(i % PIN.length); return JSON.parse(new TextDecoder().decode(u)); };
+function profLogin() {
+  $('#profBody').innerHTML = `<p>Inserite il PIN del docente.</p><form class="row" id="pinF"><input id="pinIn" type="password" aria-label="PIN" autocomplete="off"><button class="btn" type="submit">Entra</button></form><p class="fb no" id="pinFb"></p>`;
+  $('#pinF').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('#pinIn').value.trim().toUpperCase();
+    if (fnv('pin|' + v) === DATA.pin) { PIN = v; profPanel(); } else $('#pinFb').textContent = 'PIN non corretto.';
+  });
+  $('#pinIn').focus();
+}
+function profPanel() {
+  const sol = decode();
+  const cur = st.g ? `Su questo dispositivo: gruppo ${st.g}, stanze superate ${st.solved} di ${N}, aiuti ${st.hints.length}.` : 'Su questo dispositivo non è ancora iniziata una partita.';
+  $('#profBody').innerHTML = `<p><b>Soluzioni</b></p><div class="scroll"><table><thead><tr><th>Gruppo</th>${ROOMS.map((R, i) => `<th>${R.finale ? 'Password' : 'Stanza ' + (i + 1)}</th>`).join('')}</tr></thead><tbody>
+    ${sol.map((row, gi) => `<tr><td>${gi + 1}</td>${row.map(x => `<td class="m">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p style="margin-top:16px"><b>Voto suggerito (su 10).</b> Gruppo, fino a 6 punti: 0,75 per stanza superata, +0,75 se finiscono in tempo, −0,5 per aiuto. Individuale, fino a 4 punti: tre domande su carta (sono nel file delle soluzioni).</p>
+    <p><b>Codice di uscita.</b> G = gruppo, S = stanze superate, A = aiuti usati, T = minuti impiegati.</p>
+    <p><b>${esc(cur)}</b></p>
+    <div class="row"><button class="btn ghost" id="partial" type="button">Mostra il codice di questo gruppo</button><button class="btn ghost" id="reset" type="button">Azzera questo dispositivo</button></div>
+    <p class="fb" id="profFb"></p>`;
+  $('#partial').addEventListener('click', () => { $('#profFb').textContent = st.g ? 'Codice: ' + exitCode() : 'Nessuna partita in corso.'; });
+  const rb = $('#reset');
+  rb.addEventListener('click', () => {
+    if (!rb.dataset.sure) { rb.dataset.sure = '1'; rb.textContent = 'Confermate: si cancella la partita'; return; }
+    st = fresh(); save(); closeProf(); render();
+  });
+}
+const closeProf = () => { $('#prof').hidden = true; $('#profBtn').focus(); };
+$('#profBtn').addEventListener('click', () => { $('#prof').hidden = false; profLogin(); });
+$('#profClose').addEventListener('click', closeProf);
+$('#prof').addEventListener('keydown', e => { if (e.key === 'Escape') closeProf(); });
+
+setInterval(tick, 1000);
+const boot = d => { const s = (d && d.g) ? Object.assign(fresh(), d) : load(); if (s) st = s; render(); };
+window.claude?.hot?.snapshot?.(() => st);
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>
