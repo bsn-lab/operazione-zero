@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Operazione ZERO</title>
-<meta name="claude:search" content="Escape room digitale sulla crittografia per una classe: ogni gruppo decifra sette messaggi dell'hacker ZERO per sbloccare il registro elettronico. Ogni stanza spiega un cifrario o un codice (Cesare, forza bruta, binario, Vigenère, Morse, scitala) e offre uno strumento interattivo, un aiuto a pagamento e un controllo della risposta. Un grande lucchetto con un perno per stanza segna i progressi; alla fine compare un codice di uscita per il docente.">
+<meta name="claude:search" content="Escape room digitale sulla crittografia per una classe: ogni gruppo decifra sette messaggi dell'hacker ZERO per sbloccare il registro elettronico. Ogni stanza spiega un cifrario o un codice (Cesare, forza bruta, binario, Vigenère, Morse, scitala) e offre uno strumento interattivo e un controllo della risposta. Un grande lucchetto con un perno per stanza segna i progressi; alla fine compare un codice di uscita per il docente.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
-/* VOICE occasion: a classroom game for 17-year-olds, tense but friendly
-   IDEA the school register locked by a hacker: a padlock with one pin per room
-   PICTURE the padlock, its pins turning from red to blue as rooms are solved
-   COLOUR white ground, ink, signal red (locked), electric blue (open), note-paper yellow for messages
-   TYPE Archivo 800 display + Inter text + JetBrains Mono for cipher letters
-   LAYOUT top bar with timer; room = explanation column left, message and tools right; stacked on phones */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1013);--ink:light-dark(#121417,#eef0f3);--mute:light-dark(#596070,#9ba4b3);--line:light-dark(#dde1e7,#2b3038);--panel:light-dark(#f3f4f7,#171a20);--red:light-dark(#d62839,#ff5d6a);--blue:light-dark(#2347d9,#86a0ff);--paper:light-dark(#fff3bf,#2a2614);--paperline:light-dark(#efd97a,#4a4220);--ok:light-dark(#0f7a43,#4fd18b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE occasion: a classroom game for 17-year-olds, tense but friendly, deliberately over the top
+   IDEA the students are inside ZERO's hacked terminal: the school register locked by a hacker, a padlock with one pin per room
+   PICTURE a neon padlock whose pins turn from red to green as rooms are solved, over a rain of falling characters
+   COLOUR always dark: near-black ground, phosphor green, alarm red (locked, wrong), cyan-blue (keys and highlights), amber for ZERO's intercepted messages
+   TYPE VT323 (old terminal) for titles, timer and codes + JetBrains Mono for everything else
+   LAYOUT top bar with timer and a scrolling red alarm ticker; room = explanation left, message and tools right; stacked on phones
+   MOTION character rain, boot lines and typed title on the start screen, glitch bursts on titles, full-screen ACCESS DENIED / GRANTED flash; all off with reduced motion */
+:root{color-scheme:dark;--bg:#030806;--ink:#c8f7dc;--hot:#3dff8f;--mute:#76a98d;--line:#1d3a2e;--panel:#08140f;--red:#ff3355;--blue:#5cc8ff;--paper:#110d03;--paperline:#6a5214;--amber:#ffc24d;--ok:#3dff8f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip}
+h1,h2,h3{font-family:VT323,"JetBrains Mono",monospace;font-weight:400;line-height:1;letter-spacing:.01em;margin:0;text-wrap:balance}
 button{font:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
@@ -35,33 +35,34 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <style>
 .top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
 .top .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-block:8px}
-.brand{font-family:Archivo,sans-serif;font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px}
+.brand{font-family:VT323,monospace;font-weight:400;font-size:20px;display:flex;align-items:center;gap:10px}
 .brand svg{width:30px;height:36px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px;white-space:nowrap}
 .timer{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:22px;white-space:nowrap}
 .timer.late{color:var(--red)}
 .pins{display:flex;gap:6px}
 .pins i{width:10px;height:22px;border-radius:5px;background:var(--red)}
-.pins i.on{background:var(--blue)}
+.pins i.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 </style>
 <header class="top"><div class="wrap">
   <div class="brand" id="brand"></div>
   <span class="chip" id="gchip" hidden></span>
   <div class="pins" id="pins" aria-label="Stanze superate"></div>
   <div class="timer" id="timer" aria-live="off"></div>
-</div></header>
+</div><div class="ticker" id="ticker" aria-hidden="true"></div></header>
 
 <style>
 .start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(24px,4vw,56px)}
 .start h1{font-size:clamp(40px,6vw,64px)}
 .story{font-size:18px;max-width:60ch;margin:18px 0}
+.start p,.start li,.boot,.end p,.end li,.answer + .fb,.room > div > p{text-shadow:0 0 4px #000,0 0 8px #000,0 0 2px #000}
 .rules{margin:0 0 24px;padding-left:20px;max-width:60ch}
 .rules li{margin:4px 0}
 .bigl{display:grid;place-items:center;background:var(--panel);border-radius:20px;padding:24px;min-height:360px}
 .bigl svg{width:min(100%,300px);height:auto}
 .bigl p{margin:8px 0 0;font-weight:700;color:var(--red);font-size:18px}
 .groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.gbtn{min-height:72px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:Archivo,sans-serif;font-weight:800;font-size:22px}
+.gbtn{min-height:72px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:VT323,monospace;font-weight:400;font-size:22px}
 .gbtn[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--bg));color:var(--blue)}
 @media(max-width:760px){.start{grid-template-columns:1fr}.bigl{min-height:0;order:-1}.bigl svg{width:170px}}
 @media(max-width:420px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -75,8 +76,6 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .learn p{margin:0 0 10px}
 .learn p:last-child{margin:0}
 .ex{font-family:"JetBrains Mono",monospace;font-weight:700}
-.hintbox{margin-top:16px}
-.hint{border-left:4px solid var(--blue);padding:10px 14px;background:color-mix(in srgb,var(--blue) 8%,var(--bg));border-radius:0 10px 10px 0;margin-top:10px}
 .note{background:var(--paper);border:1px solid var(--paperline);border-radius:6px;padding:18px 18px 12px;box-shadow:0 2px 0 var(--paperline);margin-bottom:18px}
 .note h2{font-size:18px;margin-bottom:12px}
 .words{display:flex;flex-wrap:wrap;gap:6px 22px}
@@ -92,7 +91,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .scroll{overflow-x:auto;padding-bottom:4px}
 .reg{display:grid;grid-template-columns:repeat(26,minmax(16px,1fr));gap:2px;min-width:440px;font-family:"JetBrains Mono",monospace;font-weight:700}
 .reg span{height:38px;display:grid;place-items:center;border-radius:4px;background:var(--panel);font-size:15px}
-.reg span.lab{background:none;font-family:Inter,sans-serif;font-size:13px;color:var(--mute);justify-content:start;font-weight:600}
+.reg span.lab{background:none;font-family:inherit;font-size:13px;color:var(--mute);justify-content:start;font-weight:600}
 .reg span.ci{background:color-mix(in srgb,var(--blue) 12%,var(--bg));cursor:pointer}
 .reg span.hl{background:var(--blue);color:var(--bg)}
 .kctl{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
@@ -141,13 +140,99 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 .dlg th,.dlg td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
 .dlg td.m{font-family:"JetBrains Mono",monospace;font-weight:700;white-space:nowrap}
 .dlg th{white-space:nowrap}
+.dlg td.q{font-family:"JetBrains Mono",monospace;font-size:13px;min-width:280px}
+.solg{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0}
+.solg summary{cursor:pointer;font-weight:700;min-height:32px;display:list-item}
+.solg .m{font-family:"JetBrains Mono",monospace}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
-.row input{height:46px;font:600 16px Inter,sans-serif;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.row input{height:46px;font:600 16px "JetBrains Mono",monospace;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+
+/* ---------- tema hacker (versione esagerata) ---------- */
+#rain{position:fixed;inset:0;z-index:-1;opacity:.4;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.25) 2px 3px);animation:flick 6s infinite}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:59;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%)}
+@keyframes flick{0%,100%{opacity:1}48%{opacity:1}49%{opacity:.6}50%{opacity:1}51%{opacity:.75}52%{opacity:1}}
+::selection{background:var(--hot);color:var(--bg)}
+main{min-height:60vh}
+h1,h2,h3{color:var(--hot);text-shadow:0 0 6px color-mix(in srgb,var(--hot) 70%,transparent),0 0 22px color-mix(in srgb,var(--hot) 35%,transparent)}
+.start h1,.end h1{font-size:clamp(40px,8vw,96px)}
+.room h1{font-size:clamp(40px,5vw,60px)}
+.sub::before{content:"root@zero:~$ ";color:var(--red)}
+.note h2,.tool h3{font-size:24px}
+.dlg h2{font-size:38px}
+.won h3{font-size:32px}
+.top{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(4px);border-bottom:1px solid var(--hot);box-shadow:0 0 18px color-mix(in srgb,var(--hot) 25%,transparent)}
+.brand{font-size:28px;color:var(--hot);text-shadow:0 0 10px var(--hot)}
+.brand svg{filter:drop-shadow(0 0 4px var(--hot))}
+.timer{font:400 38px VT323,monospace;color:var(--hot);text-shadow:0 0 10px var(--hot)}
+.timer.late{color:var(--red);text-shadow:0 0 12px var(--red);animation:blink 1s steps(1) infinite}
+.ticker{background:var(--red);color:#000;font:400 22px/1 VT323,monospace;overflow:hidden;white-space:nowrap;padding:5px 0;letter-spacing:.06em}
+.ticker div{display:inline-flex;animation:scroll 40s linear infinite}
+.ticker span{padding-right:0}
+.ticker.done{background:var(--hot)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.boot{font:500 14px/1.7 "JetBrains Mono",monospace;color:var(--mute);margin:0 0 14px;white-space:pre-wrap}
+.boot span{display:block;opacity:0;animation:show .01s forwards}
+.boot span:nth-child(1){animation-delay:.2s}.boot span:nth-child(2){animation-delay:.6s}.boot span:nth-child(3){animation-delay:1s}.boot span:nth-child(4){animation-delay:1.4s}
+.boot .bad{color:var(--red);font-weight:700;text-shadow:0 0 8px var(--red)}
+@keyframes show{to{opacity:1}}
+.typed{white-space:nowrap;overflow:hidden;width:calc(var(--n) * 1ch + 1ch);max-width:100%;animation:typing 1.4s steps(var(--n)) 1.7s both}
+.cur{display:inline-block;width:.5em;height:.8em;margin-left:.08em;background:var(--hot);vertical-align:-.05em;animation:blink 1s steps(1) infinite;box-shadow:0 0 12px var(--hot)}
+@keyframes typing{from{width:0}}
+@keyframes blink{50%{opacity:0}}
+.glitch{position:relative}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;opacity:0;text-shadow:none;white-space:inherit}
+.glitch::before{color:var(--red);animation:gl1 3.7s infinite steps(1)}
+.glitch::after{color:var(--blue);animation:gl2 3.7s infinite steps(1)}
+@keyframes gl1{0%,88%,100%{opacity:0;transform:none}89%{opacity:.9;transform:translate(-4px,-2px);clip-path:inset(10% 0 55% 0)}91%{opacity:.9;transform:translate(5px,1px);clip-path:inset(60% 0 8% 0)}93%{opacity:.9;transform:translate(-3px,0);clip-path:inset(30% 0 40% 0)}95%{opacity:0}}
+@keyframes gl2{0%,88%,100%{opacity:0;transform:none}90%{opacity:.9;transform:translate(4px,2px);clip-path:inset(45% 0 25% 0)}92%{opacity:.9;transform:translate(-5px,-1px);clip-path:inset(5% 0 70% 0)}94%{opacity:.9;transform:translate(3px,0);clip-path:inset(70% 0 5% 0)}96%{opacity:0}}
+.btn{border-radius:2px;border-color:var(--hot);background:var(--hot);color:var(--bg);text-transform:none;box-shadow:0 0 12px color-mix(in srgb,var(--hot) 45%,transparent);transition:box-shadow .15s,transform .1s}
+.btn:not(:disabled):hover{box-shadow:0 0 0 2px var(--hot),0 0 28px var(--hot);animation:jit .25s steps(2) 2}
+.btn:not(:disabled):active{transform:scale(.97)}
+@keyframes jit{0%{transform:translate(0)}50%{transform:translate(-2px,1px)}100%{transform:translate(2px,-1px)}}
+.btn.ghost{color:var(--hot);background:color-mix(in srgb,var(--hot) 6%,var(--bg));border-color:var(--hot)}
+.btn:disabled{box-shadow:none}
+.chip{border-radius:2px;border-color:var(--hot);color:var(--bg);background:var(--hot);box-shadow:0 0 10px var(--hot)}
+.bigl,.learn,.tool,.live,.dlg,.won,.note,.gbtn,.answer input,.row input,.cell input,.kctl button,.reg span,.tbl span,.mtbl span,.sgrid span,.weights b{border-radius:2px}
+.bigl{border:1px solid var(--hot);background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--hot) 12%,var(--panel)),color-mix(in srgb,var(--panel) 85%,transparent) 70%);box-shadow:0 0 30px color-mix(in srgb,var(--hot) 20%,transparent),inset 0 0 40px rgba(0,0,0,.6)}
+.bigl svg{filter:drop-shadow(0 0 10px var(--hot))}
+.bigl p{font:400 34px VT323,monospace;text-shadow:0 0 10px currentColor;animation:blink 1.2s steps(1) infinite}
+.end .bigl p{animation:none}
+.learn{border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent)}
+.ex{color:var(--blue)}
+.tool{background:color-mix(in srgb,var(--panel) 92%,transparent);border-color:var(--line)}
+.note{background:var(--paper);color:var(--amber);border:2px dashed var(--paperline);box-shadow:0 0 24px rgba(255,194,77,.12),inset 0 0 30px rgba(255,194,77,.06)}
+.note h2{color:var(--amber);text-shadow:0 0 12px rgba(255,194,77,.6)}
+.note h2::before{content:"☠ INTERCETTATO · ";color:var(--red);text-shadow:0 0 10px var(--red)}
+.note .cell input{border-color:var(--paperline);color:var(--ink)}
+.gbtn{font-size:32px;color:var(--ink);background:color-mix(in srgb,var(--panel) 90%,transparent)}
+.gbtn:hover{border-color:var(--hot);color:var(--hot)}
+.gbtn[aria-pressed=true]{border-color:var(--hot);background:var(--hot);color:var(--bg);box-shadow:0 0 22px var(--hot)}
+.answer input{border-color:var(--hot);caret-color:var(--hot);background:#000;box-shadow:inset 0 0 12px color-mix(in srgb,var(--hot) 20%,transparent)}
+.cell input,.row input{caret-color:var(--hot);background:#000}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.won{background:color-mix(in srgb,var(--hot) 8%,var(--bg));box-shadow:0 0 24px color-mix(in srgb,var(--hot) 35%,transparent)}
+.code{font:400 clamp(44px,7vw,78px) VT323,monospace;background:#000;color:var(--hot);border:2px solid var(--hot);border-radius:2px;text-shadow:0 0 14px var(--hot);box-shadow:0 0 34px color-mix(in srgb,var(--hot) 45%,transparent)}
+footer{background:color-mix(in srgb,var(--bg) 85%,transparent)}
+.ov{background:rgba(0,0,0,.82)}
+.dlg{border:1px solid var(--hot);box-shadow:0 0 50px color-mix(in srgb,var(--hot) 30%,transparent)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline-color:var(--blue)}
+#zap{position:fixed;inset:0;z-index:70;pointer-events:none;display:grid;place-items:center;opacity:0}
+#zap::after{content:attr(data-msg);font:400 clamp(48px,11vw,150px)/1 VT323,monospace;text-align:center;padding:0 12px}
+#zap.no{background:rgba(255,30,60,.28);animation:zap 1.1s}
+#zap.no::after{color:var(--red);text-shadow:0 0 20px var(--red),0 0 60px var(--red)}
+#zap.yes{background:rgba(61,255,143,.22);animation:zap 1.3s}
+#zap.yes::after{color:var(--hot);text-shadow:0 0 20px var(--hot),0 0 60px var(--hot)}
+@keyframes zap{0%{opacity:0}8%{opacity:1}16%{opacity:.3}24%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.typed{width:auto}.boot span{opacity:1}.glitch::before,.glitch::after{display:none}.ticker div{transform:none}}
 </style>
 
 <main id="app" class="wrap"></main>
 
 <footer><div class="wrap"><span>Operazione ZERO · escape room di crittografia</span><span><button class="link" id="homeBtn" type="button" hidden>Ricomincia</button><button class="link" id="profBtn" type="button">Area docente</button></span></div></footer>
+
+<div id="zap" aria-hidden="true"></div>
 
 <div class="ov" id="prof" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="profT">
   <h2 id="profT">Area docente</h2>
@@ -158,12 +243,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 <script>
 {
 // DATA viene inserito da build.js: non modificarlo a mano.
-const DATA = {"titolo":"Operazione ZERO","minuti":70,"pin":"ttc87","sol":"CwltFmcMExccFXoRFXBjZGUKERwKEnRhfHALD3YKEQEcA2EXFXJyZgR0cn5tBWcKBAYAAWcCFhsOZBlhExsBF2AGcG9vcxdvchQGFHAUER4DZBlhEwAGEmEMFwAOAHwCFhsdA2ICHB5tGxkYch8GBWcMFh0BCRdvchEOFWEGHB4AZBlhAQcOEmEMAhYGBXxjbXJ+chdvcgAGFXARBhMbA28ZEXBjZGQWEQYbFHpjbXJ7ZBlhEh4aA2EMHwYHZBlhAhscA2cVEQYKHG8CEh4aA2EMHwYHZGhvC3AcEnQOABMBEnBhfHAJCWcGAwYOZBlhFBsMD3QNHh0ZAxV+cGN2ZBlhEQcbA3sXGREOHHwMHhdtahcQFQYbAxV+cGVtahcHEQYOBHQQFXBjZHQWBBcBEnwAEQgGCXsGFBMbB3cCAxdtGxkYchEOCnYMHBMbCWcGcn5tAXwCAhYGCHphfHAZA3sXGQMaB2EXAh1vexVxZHBjZHwNFh0dC3QZGR0BAxdvch0bEnpjbXJ3ZBlhEgAAEWYGAnBjZHwNFh0dC3QZGR0BA3cRHwUcA2dhDQ8=","stanze":[{"tipo":"cesare","nome":"Il cifrario di Cesare","learn":"<p>Più di 2000 anni fa Giulio Cesare proteggeva i suoi messaggi così: spostava ogni lettera di <b>3 posti in avanti</b> nell'alfabeto. A diventa D, B diventa E, C diventa F.</p><p>Il numero di posti è la <b>chiave</b>. Per decifrare si fa il contrario: si torna indietro di 3.</p><p class=\"ex\">Esempio: FLDR → CIAO</p>","task":"ZERO ha lasciato questo messaggio, cifrato con chiave 3. Decifratelo lettera per lettera e scrivete qui sotto l'ultima parola.","hint":"Nel regolo cercate la lettera cifrata nella riga blu (toccatela per evidenziarla) e leggete la lettera sopra. Esempio: la O cifrata diventa L.","after":"Cifrare vuol dire trasformare un messaggio in modo che lo capisca solo chi conosce la chiave.","chiaveIniziale":3,"finale":false},{"tipo":"forzabruta","nome":"Attacco a forza bruta","learn":"<p>Questa volta ZERO non ha detto la chiave. Ma nel cifrario di Cesare le chiavi possibili sono solo <b>25</b>: basta provarle tutte.</p><p>Si chiama <b>attacco a forza bruta</b>. È quello che fanno i computer quando provano milioni di password al secondo.</p>","task":"Muovete il cursore finché il messaggio diventa italiano. Scrivete l'ultima parola: vi servirà nella stanza 4.","hint":"Il messaggio decifrato comincia con la parola OTTIMO. Fermatevi quando la vedete comparire.","after":"Un cifrario con poche chiavi si rompe in pochi secondi. Per questo le password sicure devono avere miliardi di combinazioni possibili.","chiaveIniziale":0,"finale":false},{"tipo":"binario","nome":"Il codice binario","learn":"<p>I computer conoscono solo due simboli: <b>0 e 1</b>. Ogni gruppo di 5 cifre è un numero, e ogni numero è una lettera: A=1, B=2, … Z=26.</p><p>Le cinque colonne valgono <b>16, 8, 4, 2, 1</b>. Sommate i valori delle colonne dove c'è un 1.</p><p class=\"ex\">Esempio: 00011 = 2 + 1 = 3 = C</p>","task":"Convertite ogni gruppo in una lettera e leggete il messaggio. Scrivete l'ultima parola: è un numero, ricordatelo, sarà la chiave dell'ultima stanza.","hint":"Scrivete sopra le cinque cifre i valori 16 8 4 2 1 e sommate solo quelli sopra gli 1. Esempio: 01010 = 8 + 2 = 10 = J.","after":"Testi, foto, musica e video: dentro un computer e in viaggio su Internet è tutto fatto di 0 e 1.","chiaveIniziale":0,"finale":false},{"tipo":"vigenere","nome":"Il cifrario di Vigenère","learn":"<p>Nel 1500 si inventò un trucco più forte: ogni lettera viene spostata di un numero <b>diverso</b>, deciso da una parola chiave.</p><p>Ogni lettera della chiave vale un numero: A=0, B=1, C=2 … Z=25. In pratica ogni lettera è un piccolo cifrario di Cesare, con la sua chiave.</p><p class=\"ex\">Esempio: P con chiave C (vale 2) → N</p>","task":"La chiave è la parola che avete trovato nella stanza 2. Per ogni lettera impostate sul regolo il valore della lettera della chiave, decifrate e scrivete la parola qui sotto.","hint":"Scrivete su un foglio la chiave sotto il messaggio, una lettera sotto ogni lettera, ripetendola se serve. Poi, una lettera alla volta: cercate nella tabella quanto vale la lettera della chiave, impostate quel numero sul regolo, cercate la lettera cifrata nella riga blu e leggete quella sopra.","after":"Con Vigenère la stessa lettera può diventare lettere diverse, e per tre secoli fu considerato indecifrabile. Ancora oggi tutto dipende dalla chiave: chi la conosce legge, chi non la conosce no.","chiaveIniziale":0,"finale":false},{"tipo":"morse","nome":"Il codice Morse","learn":"<p>Nel 1844 il telegrafo inviò il primo messaggio a distanza su un filo elettrico: fu la prima rete di telecomunicazione. Il codice Morse usa solo due segnali, <b>punto</b> (breve) e <b>linea</b> (lunga), proprio come i bit usano 0 e 1.</p><p>Ogni lettera ha la sua sequenza di punti e linee.</p><p class=\"ex\">Esempio: ··· −−− ··· → SOS</p>","task":"Traducete ogni sequenza in una lettera e leggete il messaggio. Scrivete l'ultima parola: è un numero, vi servirà nella stanza 6.","hint":"Cercate ogni sequenza nella tabella, contando con attenzione punti e linee. Per esempio −·−· è la C, mentre −·− è la K.","after":"Il Morse non nasconde il messaggio: lo codifica, cioè lo trasforma in segnali che si possono trasmettere. Codificare e cifrare sono due cose diverse.","chiaveIniziale":0,"finale":false},{"tipo":"scitala","nome":"La scitala spartana","learn":"<p>Gli Spartani avvolgevano una striscia di pelle attorno a un bastone, la <b>scitala</b>, e ci scrivevano sopra in orizzontale. Srotolata, la striscia mostrava lettere mescolate.</p><p>Qui le lettere non cambiano: cambiano solo <b>posto</b>. Si chiama <b>trasposizione</b>. Per leggere serve un bastone con il numero giusto di facce, cioè il numero giusto di colonne.</p>","task":"Il numero di colonne è il numero che avete trovato nella stanza 5. Impostatelo, leggete la griglia riga per riga e scrivete l'ultima parola.","hint":"Impostate le colonne sul numero della stanza 5 (per esempio DUE → 2), poi leggete da sinistra a destra, una riga dopo l'altra. Le X alla fine servono solo a riempire la griglia.","after":"Sostituzione (cambiare le lettere) e trasposizione (spostarle) sono i due mattoni di quasi tutti i cifrari, anche di quelli che proteggono oggi il Wi-Fi e le app.","chiaveIniziale":0,"finale":false},{"tipo":"cesare","nome":"La password di ZERO","learn":"<p>Ultimo messaggio. È cifrato con il cifrario di Cesare, e la chiave è il <b>numero</b> che avete trovato nella stanza 3.</p><p>Impostate la chiave sul regolo, decifrate il messaggio e seguite le sue istruzioni.</p>","task":"Scrivete la password del registro, tutta attaccata e senza spazi.","hint":"Se nella stanza 3 aveste trovato SEI, la chiave sarebbe 6. Le parole da usare sono quelle che avete scritto come risposta nelle stanze indicate dal messaggio.","after":"","chiaveIniziale":0,"finale":true}],"gruppi":[{"rooms":[{"c":"DWWHQCLRQH DJHQWL LO UHJLVWUR GL FODVVH H VWDWR EORFFDWR GD CHUR OD SULPD SDUROD GD ULFRUGDUH H SURFHVVRUH"},{"c":"VAAPTV SHCVYV HNLUAP HCLAL AYVCHAV SH JOPHCL NPBZAH JVUZLYCHAL JVU JBYH SH WHYVSH ZLNYLAH JOL L WPHULAH"},{"bits":[["01100","00001"],["00011","01000","01001","00001","10110","00101"],["00100","00101","01100","01100","00001"],["10011","10100","00001","01110","11010","00001"],["00110","01001","01110","00001","01100","00101"],["00101"],["00100","01001","00011","01001","00001","10011","10011","00101","10100","10100","00101"]]},{"c":"RZIGXHGGIFVE"},{"morse":[["..",".-.."],["-.","..-","--",".",".-.","---"],["-..",".",".-..",".-..","."],["-.-.","---",".-..","---","-.","-.","."],["."],["-.-.","..","-.","--.-","..-","."]]},{"c":"OOTOSOSRNTIDLFATAIHCLTOQASIEILTGZAOAALUSCPERLIEENSSPAETIEDEXMNRATEAISRALEWX"},{"c":"TFDGCZDVEKZ RXVEKZ JZVKV RIIZMRKZ RCCR WZEV CR GRJJNFIU V CR GRIFCR UVCCR JKREQR HLRKKIF JVXLZKR URCCR GRIFCR UVCCR JKREQR JVZ"}],"h":[["x6cvli"],["1b8wiz2"],["1yp87i3","1glzja7"],["zv9rwd"],["1uhjdti","12at6oc"],["1tp5v0m"],["1cvxf8q"]]},{"rooms":[{"c":"DWWHQCLRQH DJHQWL LO UHJLVWUR GL FODVVH H VWDWR EORFFDWR GD CHUR OD SULPD SDUROD GD ULFRUGDUH H PLFURIRQR"},{"c":"AFFUYA XMHADA MSQZFU MHQFQ FDAHMFA XM OTUMHQ SUGEFM OAZEQDHMFQ OAZ OGDM XM BMDAXM EQSDQFM OTQ Q OMEFQXXA"},{"bits":[["01100","00001"],["00011","01000","01001","00001","10110","00101"],["00100","00101","01100","01100","00001"],["10011","10100","00001","01110","11010","00001"],["00110","01001","01110","00001","01100","00101"],["00101"],["10001","10101","00001","10100","10100","01111","10010","00100","01001","00011","01001"]]},{"c":"TIKXVGLHGZRT"},{"morse":[["..",".-.."],["-.","..-","--",".",".-.","---"],["-..",".",".-..",".-..","."],["-.-.","---",".-..","---","-.","-.","."],["."],["--.-","..-",".-","-","-",".-.","---"]]},{"c":"OMEZHSTSAONSTCILEETTONEACOEPLQTRIPEBTHTATRNOLSAAUAIAEELOXIGIOASATRIESSDLDUOX"},{"c":"QCADZWASBHW OUSBHW GWSHS OFFWJOHW OZZO TWBS ZO DOGGKCFR S ZO DOFCZO RSZZO GHOBNO EIOHHFC GSUIWHO ROZZO DOFCZO RSZZO GHOBNO GSW"}],"h":[["4tqrbq"],["1vc0sgi"],["14easfv","linldt"],["13lzjet"],["p3yp1s","1ofs9gq"],["h0una9"],["1icw8hc"]]},{"rooms":[{"c":"DWWHQCLRQH DJHQWL LO UHJLVWUR GL FODVVH H VWDWR EORFFDWR GD CHUR OD SULPD SDUROD GD ULFRUGDUH H VWDPSDQWH"},{"c":"HMMBFH ETOHKH TZXGMB TOXMX MKHOTMH ET VABTOX ZBNLMT VHGLXKOTMX VHG VNKT ET ITKHET LXZKXMT VAX X YHKXLMT"},{"bits":[["01100","00001"],["00011","01000","01001","00001","10110","00101"],["00100","00101","01100","01100","00001"],["10011","10100","00001","01110","11010","00001"],["00110","01001","01110","00001","01100","00101"],["00101"],["00100","01001","00011","01001","00001","01110","01110","01111","10110","00101"]]},{"c":"FIKIFMIHOQMGGE"},{"morse":[["..",".-.."],["-.","..-","--",".",".-.","---"],["-..",".",".-..",".-..","."],["-.-.","---",".-..","---","-.","-.","."],["."],["...",".","-","-","."]]},{"c":"OGRCSRURIDATEOOEOEIPESTNHSSLSSEDEITATTATCLAXMINOAIAILTXOZALPNSAEAXAESAAQTDEBX"},{"c":"VHFIEBFXGMB TZXGMB LBXMX TKKBOTMB TEET YBGX ET ITLLPHKW X ET ITKHET WXEET LMTGST JNTMMKH LXZNBMT WTEET ITKHET WXEET LMTGST LXB"}],"h":[["bte9uu"],["5f7vxw"],["dilnbn","1uqgm87"],["1jc2l7n"],["1xm1u6e","2dtao4"],["rfilrx"],["1tkek4p"]]},{"rooms":[{"c":"DWWHQCLRQH DJHQWL LO UHJLVWUR GL FODVVH H VWDWR EORFFDWR GD CHUR OD SULPD SDUROD GD ULFRUGDUH H FDOFRODWRUH"},{"c":"SXXMQS PEZSVS EKIRXM EZIXI XVSZEXS PE GLMEZI KMYWXE GSRWIVZEXI GSR GYVE PE TEVSPE WIKVIXE GLI I KMEVHMRS"},{"bits":[["01100","00001"],["00011","01000","01001","00001","10110","00101"],["00100","00101","01100","01100","00001"],["10011","10100","00001","01110","11010","00001"],["00110","01001","01110","00001","01100","00101"],["00101"],["10110","00101","01110","10100","01001","10001","10101","00001","10100","10100","10010","01111"]]},{"c":"OVFFUUNNOWNV"},{"morse":[["..",".-.."],["-.","..-","--",".",".-.","---"],["-..",".",".-..",".-..","."],["-.-.","---",".-..","---","-.","-.","."],["."],["---","-","-","---"]]},{"c":"OEHTANTIETNAOPQRPBTTNLAUIERIIAARESLOMZSSOSCLWOECELTIESAROSAAAEEGOSTISDDR"},{"c":"AMKNJGKCLRG YECLRG QGCRC YPPGTYRG YJJY DGLC JY NYQQUMPB C JY NYPMJY BCJJY QRYLXY OSYRRPM QCESGRY BYJJY NYPMJY BCJJY QRYLXY QCG"}],"h":[["1p6gfql"],["1a7hfuc"],["ixc7bu","2vu2uc"],["5pj83i"],["h1trwa","7mgak4"],["qt4qgl"],["jk95rr"]]}]};
+const DATA = {"titolo":"Operazione ZERO","minuti":70,"pin":"ttc87","sol":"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","stanze":[{"tipo":"cesare","nome":"Il cifrario di Cesare","learn":"<p>Più di 2000 anni fa Giulio Cesare proteggeva i suoi messaggi così: spostava ogni lettera di <b>3 posti in avanti</b> nell'alfabeto. A diventa D, B diventa E, C diventa F.</p><p>Il numero di posti è la <b>chiave</b>. Per decifrare si fa il contrario: si torna indietro di 3.</p><p class=\"ex\">Esempio: FLDR → CIAO</p>","task":"ZERO ha lasciato questo messaggio, cifrato con chiave 3. Decifratelo lettera per lettera: alla fine c'è una domanda. Scrivete qui sotto la risposta.","after":"Cifrare vuol dire trasformare un messaggio in modo che lo capisca solo chi conosce la chiave.","chiaveIniziale":3,"finale":false},{"tipo":"forzabruta","nome":"Attacco a forza bruta","learn":"<p>Questa volta ZERO non ha detto la chiave. Ma nel cifrario di Cesare le chiavi possibili sono solo <b>25</b>: basta provarle tutte.</p><p>Si chiama <b>attacco a forza bruta</b>. È quello che fanno i computer quando provano milioni di password al secondo.</p>","task":"Muovete il cursore finché il messaggio diventa italiano. Decifrate la domanda e scrivete la risposta: sarà la chiave della stanza 4.","after":"Un cifrario con poche chiavi si rompe in pochi secondi. Per questo le password sicure devono avere miliardi di combinazioni possibili.","chiaveIniziale":0,"finale":false},{"tipo":"binario","nome":"Il codice binario","learn":"<p>I computer conoscono solo due simboli: <b>0 e 1</b>. Ogni gruppo di 5 cifre è un numero, e ogni numero è una lettera: A=1, B=2, … Z=26.</p><p>Le cinque colonne valgono <b>16, 8, 4, 2, 1</b>. Sommate i valori delle colonne dove c'è un 1.</p><p class=\"ex\">Esempio: 00011 = 2 + 1 = 3 = C</p>","task":"Convertite ogni gruppo in una lettera e leggete il messaggio: vi chiede un numero. Scrivete la risposta, in lettere o in cifre, e ricordatela: sarà la chiave dell'ultima stanza.","after":"Testi, foto, musica e video: dentro un computer e in viaggio su Internet è tutto fatto di 0 e 1.","chiaveIniziale":0,"finale":false},{"tipo":"vigenere","nome":"Il cifrario di Vigenère","learn":"<p>Nel 1500 si inventò un trucco più forte: ogni lettera viene spostata di un numero <b>diverso</b>, deciso da una parola chiave.</p><p>Ogni lettera della chiave vale un numero: A=0, B=1, C=2 … Z=25. In pratica ogni lettera è un piccolo cifrario di Cesare, con la sua chiave.</p><p class=\"ex\">Esempio: P con chiave C (vale 2) → N</p>","task":"La chiave è la risposta che avete trovato nella stanza 2. Per ogni lettera impostate sul regolo il valore della lettera della chiave, decifrate e scrivete la parola qui sotto.","after":"Con Vigenère la stessa lettera può diventare lettere diverse, e per tre secoli fu considerato indecifrabile. Ancora oggi tutto dipende dalla chiave: chi la conosce legge, chi non la conosce no.","chiaveIniziale":0,"finale":false},{"tipo":"morse","nome":"Il codice Morse","learn":"<p>Nel 1844 il telegrafo inviò il primo messaggio a distanza su un filo elettrico: fu la prima rete di telecomunicazione. Il codice Morse usa solo due segnali, <b>punto</b> (breve) e <b>linea</b> (lunga), proprio come i bit usano 0 e 1.</p><p>Ogni lettera ha la sua sequenza di punti e linee.</p><p class=\"ex\">Esempio: ··· −−− ··· → SOS</p>","task":"Traducete ogni sequenza in una lettera e leggete il messaggio: vi chiede un numero. Scrivete la risposta, in lettere o in cifre: sarà il numero di colonne della stanza 6.","after":"Il Morse non nasconde il messaggio: lo codifica, cioè lo trasforma in segnali che si possono trasmettere. Codificare e cifrare sono due cose diverse.","chiaveIniziale":0,"finale":false},{"tipo":"scitala","nome":"La scitala spartana","learn":"<p>Gli Spartani avvolgevano una striscia di pelle attorno a un bastone, la <b>scitala</b>, e ci scrivevano sopra in orizzontale. Srotolata, la striscia mostrava lettere mescolate.</p><p>Qui le lettere non cambiano: cambiano solo <b>posto</b>. Si chiama <b>trasposizione</b>. Per leggere serve un bastone con il numero giusto di facce, cioè il numero giusto di colonne.</p>","task":"Il numero di colonne è la risposta della stanza 5. Impostatelo, leggete la griglia riga per riga, decifrate la domanda e scrivete la risposta.","after":"Sostituzione (cambiare le lettere) e trasposizione (spostarle) sono i due mattoni di quasi tutti i cifrari, anche di quelli che proteggono oggi il Wi-Fi e le app.","chiaveIniziale":0,"finale":false},{"tipo":"cesare","nome":"La password di ZERO","learn":"<p>Ultimo messaggio. È cifrato con il cifrario di Cesare, e la chiave è il <b>numero</b> che avete trovato nella stanza 3.</p><p>Impostate la chiave sul regolo e decifrate il messaggio. Dentro c'è l'ultima domanda di ZERO: <b>la risposta è la password del registro</b>.</p>","task":"Decifrate l'ultima domanda e scrivete la risposta: è la password che sblocca il registro.","after":"","chiaveIniziale":0,"finale":true}],"gruppi":[{"rooms":[{"c":"DWWHQCLRQH DJHQWL LO UHJLVWUR GL FODVVH H VWDWR EORFFDWR GD CHUR SHU HQWUDUH QHOOD VHFRQGD VWDQCD ULVSRQGHWH D TXHVWD GRPDQGD FRPH VL FKLDPD OD UHWH FKH VL HVWHQGH VX XQD LQWHUD FLWWD"},{"c":"VAAPTV SHCVYV HNLUAP HCLAL AYVCHAV SH JOPHCL NPBZAH SH YPZWVZAH H XBLZAH KVTHUKH ZHYH SH JOPHCL KLSSH ZAHUGH XBHAAYV JVTL ZP JOPHTH SV ZAHUKHYK ZLUGH MPSP WLY KPZWVZPAPCP H WVJOP TLAYP JVTL JBMMPL L AHZAPLYL"},{"bits":[["01100","00001"],["00011","01000","01001","00001","10110","00101"],["00100","00101","01100","01100","00001"],["10011","10100","00001","01110","11010","00001"],["00110","01001","01110","00001","01100","00101"],["00101"],["01001","01100"],["01110","10101","01101","00101","10010","01111"],["00100","01001"],["10000","01111","10010","10100","00001"],["00100","00101","01100"],["10000","10010","01111","10100","01111","00011","01111","01100","01100","01111"],["00110","10100","10000"]]},{"c":"DCCXMCUKHGTU"},{"morse":[["..",".-.."],["-.","..-","--",".",".-.","---"],["-..",".",".-..",".-..","."],["-.-.","---",".-..","---","-.","-.","."],["."],["--.-","..-",".-","-.","-","."],["-.-.","---",".--.",".--.","..","."],["-..",".."],["..-.","..",".-..",".."],["....",".-"],["..-","-."],["-.-.",".-","...-","---"],["-",".--","..","...","-",".","-.."],[".--.",".-","..",".-."]]},{"c":"OMEZHSTQTRIPEDNUPOLAEMIIIDZPTONEACOUAIAEUODARCODIISWNIZXTATRNOIESSDLNMALOOTUNDIEIRIXIGIOASNSTCILAAQETLRCOETBNIIX"},{"c":"XJHKGDHZIOD VBZIOD NDZOZ VMMDQVOD VGGV ADIZ GV KVNNRJMY YZG MZBDNOMJ Z GV MDNKJNOV V LPZNOV PGODHV YJHVIYV XJHZ ND XCDVHVQV GV MZOZ HDGDOVMZ VHZMDXVIV YV XPD Z IVOV DIOZMIZO"}],"h":[["1tr6d6n"],["1xrd9l4"],["aiu5pg","1mpnn1m"],["zv9rwd"],["1bjia9x","12kssdb"],["1vcf3k5"],["1t3uww2"]]},{"rooms":[{"c":"DWWHQCLRQH DJHQWL LO UHJLVWUR GL FODVVH H VWDWR EORFFDWR GD CHUR SHU HQWUDUH QHOOD VHFRQGD VWDQCD ULVSRQGHWH D TXHVWD GRPDQGD TXDOH GLVSRVLWLYR VWD DO FHQWUR GL XQD UHWH D VWHOOD H VPLVWD L SDFFKHWWL"},{"c":"AFFUYA XMHADA MSQZFU MHQFQ FDAHMFA XM OTUMHQ SUGEFM XM DUEBAEFM M CGQEFM PAYMZPM EMDM XM OTUMHQ PQXXM EFMZLM CGMFFDA CGMXQ OAPUOQ PU XUZQM GEM XM QFTQDZQF M PUQOU YQSMNUF BQD ZAZ BQDPQDQ UX EUZODAZUEYA"},{"bits":[["01100","00001"],["00011","01000","01001","00001","10110","00101"],["00100","00101","01100","01100","00001"],["10011","10100","00001","01110","11010","00001"],["00110","01001","01110","00001","01100","00101"],["00101"],["01001","01100"],["01110","10101","01101","00101","10010","01111"],["00100","01001"],["10011","10100","10010","00001","10100","01001"],["00100","00101","00110","01001","01110","01001","10100","01001"],["00100","00001","01100"],["10100","00011","10000"],["01001","10000"]]},{"c":"DIFGYZSMIQLA"},{"morse":[["..",".-.."],["-.","..-","--",".",".-.","---"],["-..",".",".-..",".-..","."],["-.-.","---",".-..","---","-.","-.","."],["."],["--.-","..-",".-","-.","-",".."],[".-",".--.",".--.",".-",".-.",".","-.-.","-.-.","....",".."],["-.-.","---","-.","-","..",".","-.","."],["..-","-."],["--","---","-..",".","--"],[".-.","---","..-","-",".",".-."]]},{"c":"OMEZHSTQTRIPEDNUPOLSAOIEUDZPHTONEACOUAIAEUODARCOEAMCNNIZAOTATRNOIESSDLNMALOOAGUAATIROUSIGIOASNSTCILAAQETLSNTTMENIINT"},{"c":"FRPSOLPHQWL DJHQWL VLHWH DUULYDWL DOOD ILQH OD SDVVZRUG GHO UHJLVWUR H OD ULVSRVWD D TXHVWD XOWLPD GRPDQGD TXDOH SURWRFROOR GL WUDVSRUWR JDUDQWLVFH XQD FRPXQLFDCLRQH DIILGDELOH"}],"h":[["3m3q4m"],["1s5bmkj"],["sq18ah","1h0xbrp"],["13lzjet"],["p3yp1s","1ofs9gq"],["r8w8z2"],["164njvr"]]},{"rooms":[{"c":"DWWHQCLRQH DJHQWL LO UHJLVWUR GL FODVVH H VWDWR EORFFDWR GD CHUR SHU HQWUDUH QHOOD VHFRQGD VWDQCD ULVSRQGHWH D TXHVWD GRPDQGD FRPH VL FKLDPD LO JHWWRQH FKH JLUD QHOOH UHWL DG DQHOOR"},{"c":"HMMBFH ETOHKH TZXGMB TOXMX MKHOTMH ET VABTOX ZBNLMT ET KBLIHLMT T JNXLMT WHFTGWT LTKT ET VABTOX WXEET LMTGST JNTMMKH VHFX LB VABTFT BE LXZGTEX WB WBLMNKUH BGOBTMH WHIH NGT VHEEBLBHGX GXE FXMHWH VLFT VW"},{"bits":[["01100","00001"],["00011","01000","01001","00001","10110","00101"],["00100","00101","01100","01100","00001"],["10011","10100","00001","01110","11010","00001"],["00110","01001","01110","00001","01100","00101"],["00101"],["01001","01100"],["01110","10101","01101","00101","10010","01111"],["00100","01001"],["00010","11001","10100","00101"],["00100","01001"],["10101","01110"],["01001","01110","00100","01001","10010","01001","11010","11010","01111"],["01001","10000"],["00100","00001"],["10100","10010","00101","01110","10100","00001","00100","10101","00101"],["00010","01001","10100"]]},{"c":"JUFQVGOLALUWAK"},{"morse":[["..",".-.."],["-.","..-","--",".",".-.","---"],["-..",".",".-..",".-..","."],["-.-.","---",".-..","---","-.","-.","."],["."],["--.-","..-",".-","-.","-",".."],[".--.","..","-."],["....",".-"],["..-","-."],["-.-.","---","-.","-.",".","-","-","---",".-.","."],[".-.",".---"],["--.-","..-",".-",".-.",".-","-.","-",".-","-.-.","..","-.","--.-","..-","."]]},{"c":"OEHTTIENPLEILZLATNAOAAUDROUZLZLDTTNISDNAOTNZIOAIIIANTIAQTRIONMSRMZSQRPDUOANIDACEOECUIEOACDDPICHTAROESLMLOUINRDEEGOSSCLAELCREIEDX"},{"c":"GSQTPMQIRXM EKIRXM WMIXI EVVMZEXM EPPE JMRI PE TEWWASVH HIP VIKMWXVS I PE VMWTSWXE E UYIWXE YPXMQE HSQERHE UYEPI TVSXSGSPPS HM XVEWTSVXS YWERS PI ZMHISGLMEQEXI TIVGLI I TMY ZIPSGI"}],"h":[["1hmjt10"],["vylnf1"],["pgxgkp","1xcp2vf"],["1jc2l7n"],["gthmdt","1yx0xeh"],["7zdnd5"],["1hx6w8g"]]},{"rooms":[{"c":"DWWHQCLRQH DJHQWL LO UHJLVWUR GL FODVVH H VWDWR EORFFDWR GD CHUR SHU HQWUDUH QHOOD VHFRQGD VWDQCD ULVSRQGHWH D TXHVWD GRPDQGD TXDOH OLYHOOR GHO PRGHOOR RVL VL RFFXSD GL FULSWDUH L PHVVDJJL"},{"c":"SXXMQS PEZSVS EKIRXM EZIXI XVSZEXS PE GLMEZI KMYWXE PE VMWTSWXE E UYIWXE HSQERHE WEVE PE GLMEZI HIPPE WXERDE UYEXXVS UYEPI QIXSHS WIQTPMGI TIV VMPIZEVI IVVSVM EKKMYRKI YR FMX MR JSRHS EP QIWWEKKMS"},{"bits":[["01100","00001"],["00011","01000","01001","00001","10110","00101"],["00100","00101","01100","01100","00001"],["10011","10100","00001","01110","11010","00001"],["00110","01001","01110","00001","01100","00101"],["00101"],["01001","01100"],["01110","10101","01101","00101","10010","01111"],["00100","01001"],["00011","00001","01101","10000","01001"],["00100","01001"],["10101","01110"],["01001","01110","00100","01001","10010","01001","11010","11010","01111"],["01001","10000"],["10110","00101","10010","10011","01001","01111","01110","00101"],["10011","00101","01001"]]},{"c":"XNWWKMPZZWGE"},{"morse":[["..",".-.."],["-.","..-","--",".",".-.","---"],["-..",".",".-..",".-..","."],["-.-.","---",".-..","---","-.","-.","."],["."],["--.-","..-",".-","-.","-",".."],[".-..","..","...-",".",".-..",".-..",".."],["....",".-"],["..",".-.."],["--","---","-..",".",".-..",".-..","---"],["---","...",".."]]},{"c":"OGRCQTDUNEOSVEDENTEOOURINDPLAISILITNHSEIPAARLPASPECITATSSEDQOOERAOTAMINOTCLOUTSREGSTXOZAIAILMAOIIIGTRXAESNSAEALCUNMIAOX"},{"c":"KWUXTQUMVBQ IOMVBQ AQMBM IZZQDIBQ ITTI NQVM TI XIAAEWZL LMT ZMOQABZW M TI ZQAXWABI I YCMABI CTBQUI LWUIVLI YCIVBQ JQB KWUXWVOWVW CV QVLQZQHHW QX DMZAQWVM YCIBBZW"}],"h":[["hivh65"],["1vztmcu","8habnz"],["1pb27gg","abhzgm"],["5pj83i"],["1f4ujsn","54jvbd"],["1qht15j"],["1ejncy","1ov8t7j"]]}]};
 const ROOMS = DATA.stanze;
 const N = ROOMS.length;
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
-const KEY = 'operazione-zero-v3';
+const KEY = 'operazione-zero-v4';
 const LIMIT = DATA.minuti * 60 * 1000;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -183,15 +268,15 @@ const lockSVG = n => {
   let pins = '';
   for (let i = 0; i < N; i++) {
     const on = i < n, x = 34 + gap + i * (w + gap);
-    pins += `<rect x="${x.toFixed(1)}" y="${on ? 128 : 140}" width="${w}" height="40" rx="6" fill="${on ? 'var(--blue)' : 'var(--red)'}"/>`;
+    pins += `<rect x="${x.toFixed(1)}" y="${on ? 128 : 140}" width="${w}" height="40" rx="6" fill="${on ? 'var(--ok)' : 'var(--red)'}"/>`;
   }
   const open = n >= N;
   return `<svg viewBox="0 -30 200 270" aria-hidden="true">
-    <path d="M52 ${open ? 70 : 108} V70 a48 48 0 0 1 96 0 V108" fill="none" stroke="var(--ink)" stroke-width="18" stroke-linecap="round" transform="${open ? 'translate(0,-26)' : ''}"/>
-    <rect x="22" y="104" width="156" height="124" rx="22" fill="var(--ink)"/>
+    <path d="M52 ${open ? 70 : 108} V70 a48 48 0 0 1 96 0 V108" fill="none" stroke="var(--hot)" stroke-width="16" stroke-linecap="round" transform="${open ? 'translate(0,-26)' : ''}"/>
+    <rect x="26" y="108" width="148" height="116" rx="18" fill="var(--bg)" stroke="var(--hot)" stroke-width="8"/>
     <rect x="34" y="116" width="132" height="64" rx="10" fill="var(--bg)" opacity=".14"/>
     ${pins}
-    <circle cx="100" cy="204" r="9" fill="var(--bg)" opacity=".35"/>
+    <circle cx="100" cy="204" r="8" fill="var(--hot)" opacity=".6"/>
   </svg>`;
 };
 
@@ -216,12 +301,12 @@ function renderStart() {
   const G = DATA.gruppi.length;
   $('#app').innerHTML = `<section class="start">
     <div>
-      <h1>${esc(DATA.titolo)}</h1>
+      <pre class="boot" aria-hidden="true"><span>&gt; connessione al registro ... OK</span><span>&gt; firewall della scuola ... AGGIRATO</span><span>&gt; voti e assenze ... CRITTOGRAFATI</span><span class="bad">&gt; ACCESSO BLOCCATO DA ZERO. Serve la password.</span></pre>
+      <h1 class="typed" style="--n:${[...DATA.titolo].length}">${esc(DATA.titolo)}<span class="cur" aria-hidden="true"></span></h1>
       <p class="story">Questa mattina un hacker che si fa chiamare <b>ZERO</b> ha bloccato il registro elettronico della scuola. Niente voti, niente assenze, niente compiti. Per sbloccarlo serve la sua password, e ZERO l'ha nascosta in ${N} messaggi cifrati.</p>
       <ul class="rules">
         <li>Avete <b>${DATA.minuti} minuti</b> e <b>${N} stanze</b>: ogni stanza si apre solo quando avete risolto la precedente.</li>
         <li>In ogni stanza trovate una spiegazione e uno strumento. Non serve sapere nulla prima.</li>
-        <li>Ogni stanza ha un aiuto, ma costa <b>0,5 punti</b>.</li>
         <li>Ogni gruppo ha messaggi diversi: copiare dagli altri non serve.</li>
       </ul>
       <p style="font-weight:700;margin:0 0 10px">Scegliete il vostro gruppo</p>
@@ -328,14 +413,12 @@ const TIPI = {
 
 function renderRoom() {
   const r = st.solved + 1, R = ROOMS[r - 1], G = DATA.gruppi[st.g - 1], P = G.rooms[r - 1];
-  const hinted = st.hints.includes(r);
   const T = TIPI[R.tipo](P, r, R);
   $('#app').innerHTML = `<section class="room">
     <div>
       <h1>${esc(R.nome)}</h1>
       <p class="sub">Stanza ${r} di ${N}</p>
       <div class="learn">${R.learn}</div>
-      <div class="hintbox">${hinted ? `<div class="hint"><b>Aiuto:</b> ${esc(R.hint)}</div>` : `<button class="btn ghost" id="hintBtn" type="button">Chiedi un aiuto (−0,5 punti)</button>`}</div>
     </div>
     <div>
       <div class="note"><h2>Messaggio di ZERO${T.noteTitle || ''}</h2>${T.note}</div>
@@ -353,19 +436,15 @@ function renderRoom() {
     if (inp.value) { const all = [...document.querySelectorAll('.cell input')]; const nx = all[all.indexOf(inp) + 1]; if (nx) nx.focus(); }
   }));
   if (T.bind) T.bind();
-  const hb = $('#hintBtn');
-  if (hb) hb.addEventListener('click', () => {
-    if (!hb.dataset.sure) { hb.dataset.sure = '1'; hb.textContent = 'Sicuri? Costa 0,5 punti: toccate di nuovo'; return; }
-    st.hints.push(r); save(); renderRoom();
-  });
   $('#ans').addEventListener('submit', e => {
     e.preventDefault();
     const v = norm($('#ansIn').value), fb = $('#fb');
     if (!v) { fb.className = 'fb no'; fb.textContent = 'Scrivete prima una risposta.'; return; }
     if (!G.h[r - 1].includes(fnv('zero|' + st.g + '|' + r + '|' + v))) {
-      fb.className = 'fb no'; fb.textContent = 'Non è giusto. Ricontrollate le lettere: basta un errore per cambiare tutto.';
+      zap('no', 'ACCESSO NEGATO'); fb.className = 'fb no'; fb.textContent = 'Non è giusto. Ricontrollate le lettere: basta un errore per cambiare tutto.';
       return;
     }
+    zap('yes', 'ACCESSO CONSENTITO');
     if (r === N) { st.solved = N; st.end = Date.now(); save(); render(); window.scrollTo(0, 0); return; }
     fb.className = 'fb yes'; fb.textContent = 'Esatto!';
     $('#ans').querySelector('button').disabled = true; $('#ansIn').disabled = true;
@@ -377,7 +456,7 @@ function renderRoom() {
 }
 
 // ---------- fine ----------
-const exitCode = () => `G${st.g}-S${st.solved}-A${st.hints.length}-T${Math.round(((st.end || Date.now()) - st.start) / 60000)}`;
+const exitCode = () => `G${st.g}-S${st.solved}-T${Math.round(((st.end || Date.now()) - st.start) / 60000)}`;
 function renderEnd() {
   const min = Math.round((st.end - st.start) / 60000);
   $('#app').innerHTML = `<section class="end">
@@ -386,13 +465,25 @@ function renderEnd() {
       <h1>Avete battuto ZERO</h1>
       <p style="margin:0">Mostrate al prof il vostro codice di uscita:</p>
       <div class="code" aria-label="Codice di uscita">${esc(exitCode())}</div>
-      <p style="margin:0 0 8px">Tempo: <b>${min} minuti</b> · Aiuti usati: <b>${st.hints.length}</b></p>
+      <p style="margin:0 0 8px">Tempo: <b>${min} minuti</b></p>
       <p style="font-weight:700;margin:16px 0 6px">Oggi avete usato:</p>
       <ul class="facts">${ROOMS.filter(R => !R.finale).map(R => `<li>${esc(R.nome)}</li>`).join('')}</ul>
     </div></section>`;
 }
 
-function render() { $('#homeBtn').hidden = !st.g; header(); if (!st.g) renderStart(); else if (st.solved >= N) renderEnd(); else renderRoom(); }
+function ticker() {
+  const done = st.solved >= N;
+  const msg = done ? '✔ REGISTRO SBLOCCATO ✔ ZERO È STATO SCONFITTO ✔ VOTI E ASSENZE DI NUOVO AL SICURO '
+    : '⚠ ALLARME: REGISTRO ELETTRONICO BLOCCATO DA ZERO ⚠ VOTI CRITTOGRAFATI ⚠ ASSENZE CRITTOGRAFATE ⚠ TROVATE LA PASSWORD PRIMA CHE SCADA IL TEMPO ';
+  const tk = $('#ticker'); tk.classList.toggle('done', done);
+  tk.innerHTML = `<div><span>${msg.repeat(3)}</span><span>${msg.repeat(3)}</span></div>`;
+}
+function zap(kind, msg) {
+  const f = $('#zap'); f.className = ''; void f.offsetWidth; f.dataset.msg = msg; f.className = kind;
+  if (kind === 'no') { const a = $('#ans'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); }
+}
+function render() { $('#homeBtn').hidden = !st.g; header(); if (!st.g) renderStart(); else if (st.solved >= N) renderEnd(); else renderRoom();
+  ticker(); document.querySelectorAll('#app h1').forEach(h => { h.dataset.text = h.textContent; h.classList.add('glitch'); }); }
 
 // ---------- area docente ----------
 let PIN = '';
@@ -408,11 +499,13 @@ function profLogin() {
 }
 function profPanel() {
   const sol = decode();
-  const cur = st.g ? `Su questo dispositivo: gruppo ${st.g}, stanze superate ${st.solved} di ${N}, aiuti ${st.hints.length}.` : 'Su questo dispositivo non è ancora iniziata una partita.';
-  $('#profBody').innerHTML = `<p><b>Soluzioni</b></p><div class="scroll"><table><thead><tr><th>Gruppo</th>${ROOMS.map((R, i) => `<th>${R.finale ? 'Password' : 'Stanza ' + (i + 1)}</th>`).join('')}</tr></thead><tbody>
-    ${sol.map((row, gi) => `<tr><td>${gi + 1}</td>${row.map(x => `<td class="m">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-    <p style="margin-top:16px"><b>Voto suggerito (su 10).</b> Gruppo, fino a 6 punti: 0,75 per stanza superata, +0,75 se finiscono in tempo, −0,5 per aiuto. Individuale, fino a 4 punti: tre domande su carta (sono nel file delle soluzioni).</p>
-    <p><b>Codice di uscita.</b> G = gruppo, S = stanze superate, A = aiuti usati, T = minuti impiegati.</p>
+  const cur = st.g ? `Su questo dispositivo: gruppo ${st.g}, stanze superate ${st.solved} di ${N}.` : 'Su questo dispositivo non è ancora iniziata una partita.';
+  $('#profBody').innerHTML = `<p><b>Soluzioni</b> (toccate un gruppo per aprirlo)</p>
+    ${sol.map((row, gi) => `<details class="solg"${st.g === gi + 1 ? ' open' : ''}><summary>Gruppo ${gi + 1} · password <span class="m">${esc(row[N - 1].r.join(' oppure '))}</span></summary>
+      <div class="scroll"><table><thead><tr><th>Stanza</th><th>Messaggio in chiaro (con la domanda)</th><th>Risposte accettate</th></tr></thead><tbody>
+      ${row.map((x, ri) => `<tr><td>${ri + 1}</td><td class="q">${esc(x.d)}</td><td class="m">${esc(x.r.join(' oppure '))}</td></tr>`).join('')}</tbody></table></div></details>`).join('')}
+    <p style="margin-top:16px"><b>Voto suggerito (su 10).</b> Gruppo, fino a 6 punti: 0,75 per stanza superata, +0,75 se finiscono in tempo. Individuale, fino a 4 punti: tre domande su carta (sono nel file delle soluzioni).</p>
+    <p><b>Codice di uscita.</b> G = gruppo, S = stanze superate, T = minuti impiegati.</p>
     <p><b>${esc(cur)}</b></p>
     <div class="row"><button class="btn ghost" id="partial" type="button">Mostra il codice di questo gruppo</button><button class="btn ghost" id="reset" type="button">Azzera questo dispositivo</button></div>
     <p class="fb" id="profFb"></p>`;
@@ -441,6 +534,27 @@ $('#homeBtn').addEventListener('click', () => {
 $('#prof').addEventListener('keydown', e => { if (e.key === 'Escape') closeProf(); });
 
 setInterval(tick, 1000);
+
+// ---------- pioggia di caratteri sullo sfondo (solo effetto grafico) ----------
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const cv = document.createElement('canvas'); cv.id = 'rain'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
+  const cx = cv.getContext('2d'), FS = 16, CH = '01ZERO<>/#$%&ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコサシスセソ';
+  let drops = [];
+  const size = () => { cv.width = innerWidth; cv.height = innerHeight; drops = Array.from({ length: Math.ceil(cv.width / FS) }, () => Math.random() * -60); };
+  size(); addEventListener('resize', size);
+  setInterval(() => {
+    if (document.hidden) return;
+    const win = st.solved >= N;
+    cx.fillStyle = 'rgba(3,8,6,.1)'; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.font = FS + 'px "JetBrains Mono", monospace';
+    drops.forEach((y, i) => {
+      const ch = CH[Math.floor(Math.random() * CH.length)];
+      cx.fillStyle = Math.random() < .08 ? '#eafff2' : (win ? '#3dff8f' : (i % 9 === 0 ? '#ff3355' : '#2be074'));
+      cx.fillText(ch, i * FS, y * FS);
+      drops[i] = y * FS > cv.height && Math.random() > .975 ? 0 : y + 1;
+    });
+  }, 60);
+}
 const boot = d => { const s = (d && d.g) ? Object.assign(fresh(), d) : load(); if (s) st = s; render(); };
 window.claude?.hot?.snapshot?.(() => st);
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? null);

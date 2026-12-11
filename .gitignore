@@ -1,0 +1,11 @@
+# File da NON caricare su GitHub (restano comunque sul computer)
+
+# Soluzioni per il docente: contengono tutte le risposte
+dist/soluzioni.html
+dist/soluzioni.pdf
+
+# Materiale delle lezioni (PDF dei capitoli)
+slides/
+
+# File di sistema creati dal Mac
+.DS_Store
