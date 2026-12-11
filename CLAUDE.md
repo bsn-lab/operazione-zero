@@ -8,6 +8,7 @@ Progetto: **Operazione ZERO**, escape room di crittografia in una sola pagina HT
 - `src/stanze.js`: testi delle 7 stanze in ordine di gioco (`nome`, `learn`, `task`, `after`) e il `tipo` di ciascuna. Il campo `hint` resta nel file ma non è usato: il gioco non ha più il pulsante di aiuto.
 - `src/template.html`: grafica (CSS) e logica (JS) della pagina. Il segnaposto `/*__DATA__*/null` viene sostituito da `build.js`. `__TITOLO__` diventa il titolo.
 - `build.js`: controlla la configurazione, genera i messaggi cifrati, calcola gli hash delle risposte e scrive `dist/index.html` e `dist/soluzioni.html`.
+- `index.html` (cartella principale): solo un rimando a `dist/index.html`, serve perché GitHub Pages apra il gioco e non il README. Non va rigenerato.
 - `dist/`: file generati. **Non modificarli a mano**: ogni modifica va fatta in `src/` e poi si esegue la build.
 
 ## Comandi

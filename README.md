@@ -39,7 +39,7 @@ Per rigenerare serve **Node.js**, gratuito, da [nodejs.org](https://nodejs.org) 
 ## Usarlo in classe
 
 - **Dal browser:** copia `dist/index.html` sui PC del laboratorio o su una chiavetta, e aprilo con doppio clic (Chrome, Edge, Firefox o Safari).
-- **Online:** puoi pubblicarlo su qualsiasi hosting di pagine statiche (per esempio GitHub Pages o Netlify Drop). Basta caricare il file `dist/index.html`.
+- **Online:** puoi pubblicarlo su qualsiasi hosting di pagine statiche (per esempio GitHub Pages o Netlify Drop). Basta caricare il file `dist/index.html`. Su GitHub Pages il file `index.html` nella cartella principale porta automaticamente al gioco in `dist/`. Le soluzioni non vengono caricate (vedi `.gitignore`).
 - Ogni gruppo usa un solo dispositivo. I progressi restano salvati su quel dispositivo anche se si ricarica la pagina.
 - Per ricominciare su un dispositivo: **Area docente** (in fondo alla pagina) → PIN → **Azzera questo dispositivo**.
 
