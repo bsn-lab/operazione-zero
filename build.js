@@ -46,6 +46,8 @@ cfg.gruppi.forEach((g, i) => {
   ok(n3 >= 1, `Gruppo ${n}: stanza3 deve essere un numero in lettere da UNO a VENTICINQUE.`);
   ok(n5 >= 2 && n5 <= 10, `Gruppo ${n}: stanza5 deve essere un numero in lettere da DUE a DIECI (sono le colonne della scitala).`);
 });
+for (const k of ['stanza1', 'stanza2', 'stanza3', 'stanza5', 'stanza6', 'stanza7']) ok(typeof cfg.messaggi[k] === 'string', `Manca il messaggio ${k} in puzzles.js.`);
+for (const k of ['stanza1', 'stanza2', 'stanza3', 'stanza5', 'stanza6']) ok(!cfg.messaggi[k] || cfg.messaggi[k].trim().endsWith('{parola}'), `Il messaggio ${k} deve finire con {parola} (la risposta è l'ultima parola).`);
 for (const [k, v] of Object.entries(cfg.messaggi)) ok(/^[A-Z ]+$/.test(v.replace('{parola}', '')), `Il messaggio ${k} deve contenere solo lettere maiuscole e spazi.`);
 if (errori.length) { console.error('ERRORI nella configurazione:\n- ' + errori.join('\n- ')); process.exit(1); }
 
@@ -55,14 +57,17 @@ function genera(g, gi) {
   const pwd = cfg.password(g);
   const m1 = fill(cfg.messaggi.stanza1, g.stanza1);
   const m2 = fill(cfg.messaggi.stanza2, g.stanza2);
+  const m3 = fill(cfg.messaggi.stanza3, g.stanza3);
+  const m5 = fill(cfg.messaggi.stanza5, g.stanza5);
   const m6 = fill(cfg.messaggi.stanza6, g.stanza6);
+  const parole = (m, f) => m.split(' ').map(w => [...w].map(f));
   const m7 = cfg.messaggi.stanza7;
   const rooms = [
     { dati: { c: shift(m1, 3) }, risposte: [g.stanza1], chiave: '3', chiaro: m1 },
     { dati: { c: shift(m2, g.chiaveStanza2) }, risposte: [g.stanza2], chiave: String(g.chiaveStanza2), chiaro: m2 },
-    { dati: { bits: [...g.stanza3].map(c => (A.indexOf(c) + 1).toString(2).padStart(5, '0')) }, risposte: [g.stanza3, String(n3)], chiave: 'A=1 … Z=26', chiaro: `${g.stanza3} = ${n3}` },
-    { dati: { c: vig(g.stanza4, g.stanza2), key: g.stanza2 }, risposte: [g.stanza4], chiave: g.stanza2, chiaro: g.stanza4 },
-    { dati: { morse: [...g.stanza5].map(c => MORSE[c]) }, risposte: [g.stanza5, String(n5)], chiave: 'tabella Morse', chiaro: `${g.stanza5} = ${n5}` },
+    { dati: { bits: parole(m3, c => (A.indexOf(c) + 1).toString(2).padStart(5, '0')) }, risposte: [g.stanza3, String(n3)], chiave: 'A=1 … Z=26', chiaro: `${m3} (= ${n3})` },
+    { dati: { c: vig(g.stanza4, g.stanza2) }, risposte: [g.stanza4], chiave: g.stanza2, chiaro: g.stanza4 },
+    { dati: { morse: parole(m5, c => MORSE[c]) }, risposte: [g.stanza5, String(n5)], chiave: 'tabella Morse', chiaro: `${m5} (= ${n5})` },
     { dati: { c: scitala(m6, n5) }, risposte: [g.stanza6], chiave: `${n5} colonne`, chiaro: m6 },
     { dati: { c: shift(m7, n3) }, risposte: [pwd], chiave: String(n3), chiaro: m7 },
   ];
@@ -100,7 +105,7 @@ fs.writeFileSync(path.join(__dirname, 'dist', 'index.html'), tpl.replace('/*__DA
 // ---------- soluzioni stampabili ----------
 const N = stanze.length;
 const morseShow = s => s.replace(/\./g, '·').replace(/-/g, '−');
-const cifrato = (r, ri) => r.dati.c || (r.dati.bits && r.dati.bits.join(' ')) || (r.dati.morse && r.dati.morse.map(morseShow).join('  ')) || '';
+const cifrato = (r, ri) => r.dati.c || (r.dati.bits && r.dati.bits.map(w => w.join(' ')).join(' / ')) || (r.dati.morse && r.dati.morse.map(w => w.map(morseShow).join('  ')).join('  /  ')) || '';
 const sezioni = tutti.map((rs, gi) => `
 <section>
   <h2>Gruppo ${gi + 1} · password <span class="m">${esc(cfg.password(cfg.gruppi[gi]))}</span></h2>

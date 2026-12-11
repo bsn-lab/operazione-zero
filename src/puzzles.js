@@ -19,18 +19,21 @@ module.exports = {
   //  stanza5        numero scritto in lettere, in codice Morse; è il numero di colonne della stanza 6
   //  stanza6        parola nascosta nella scitala
   gruppi: [
-    { stanza1: 'TASTIERA', chiaveStanza2: 7,  stanza2: 'LUNA', stanza3: 'SETTE',  stanza4: 'CODICE',  stanza5: 'TRE',     stanza6: 'WIFI' },
-    { stanza1: 'MONITOR',  chiaveStanza2: 12, stanza2: 'SOLE', stanza3: 'NOVE',   stanza4: 'SEGRETO', stanza5: 'QUATTRO', stanza6: 'CLOUD' },
-    { stanza1: 'SERVER',   chiaveStanza2: 19, stanza2: 'MARE', stanza3: 'DODICI', stanza4: 'ACCESSO', stanza5: 'CINQUE',  stanza6: 'EMAIL' },
-    { stanza1: 'ROUTER',   chiaveStanza2: 4,  stanza2: 'NEVE', stanza3: 'CINQUE', stanza4: 'DOMINIO', stanza5: 'SEI',     stanza6: 'LINK' },
+    { stanza1: 'PROCESSORE',  chiaveStanza2: 7,  stanza2: 'PIANETA',  stanza3: 'DICIASSETTE',  stanza4: 'CRITTOGRAFIA',   stanza5: 'CINQUE',  stanza6: 'FIREWALL' },
+    { stanza1: 'MICROFONO',   chiaveStanza2: 12, stanza2: 'CASTELLO', stanza3: 'QUATTORDICI',  stanza4: 'RISERVATEZZA',   stanza5: 'QUATTRO', stanza6: 'BLUETOOTH' },
+    { stanza1: 'STAMPANTE',   chiaveStanza2: 19, stanza2: 'FORESTA',  stanza3: 'DICIANNOVE',   stanza4: 'AUTENTICAZIONE', stanza5: 'SETTE',   stanza6: 'DATABASE' },
+    { stanza1: 'CALCOLATORE', chiaveStanza2: 4,  stanza2: 'GIARDINO', stanza3: 'VENTIQUATTRO', stanza4: 'INFORMAZIONE',   stanza5: 'OTTO',    stanza6: 'BROWSER' },
   ],
 
   // Testi dei messaggi. {parola} viene sostituito con la parola del gruppo.
+  // Nelle stanze 1, 2, 3, 5 e 6 la risposta è l'ultima parola del messaggio.
   messaggi: {
-    stanza1: 'LA PRIMA PAROLA E {parola}',
-    stanza2: 'OTTIMO LA CHIAVE E {parola}',
-    stanza6: 'OTTIMO LA SESTA PAROLA E {parola}',
-    stanza7: 'LA PASSWORD E PAROLA QUATTRO PIU PAROLA SEI',
+    stanza1: 'ATTENZIONE AGENTI IL REGISTRO DI CLASSE E STATO BLOCCATO DA ZERO LA PRIMA PAROLA DA RICORDARE E {parola}',
+    stanza2: 'OTTIMO LAVORO AGENTI AVETE TROVATO LA CHIAVE GIUSTA CONSERVATE CON CURA LA PAROLA SEGRETA CHE E {parola}',
+    stanza3: 'LA CHIAVE DELLA STANZA FINALE E {parola}',
+    stanza5: 'IL NUMERO DELLE COLONNE E {parola}',
+    stanza6: 'OTTIMO AGENTI ZERO HA NASCOSTO LA SESTA PAROLA IN QUESTA STRISCIA DI PELLE ED E {parola}',
+    stanza7: 'COMPLIMENTI AGENTI SIETE ARRIVATI ALLA FINE LA PASSWORD E LA PAROLA DELLA STANZA QUATTRO SEGUITA DALLA PAROLA DELLA STANZA SEI',
   },
 
   // Come si compone la password finale (deve corrispondere al messaggio della stanza 7).

@@ -80,7 +80,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .note{background:var(--paper);border:1px solid var(--paperline);border-radius:6px;padding:18px 18px 12px;box-shadow:0 2px 0 var(--paperline);margin-bottom:18px}
 .note h2{font-size:18px;margin-bottom:12px}
 .words{display:flex;flex-wrap:wrap;gap:6px 22px}
-.word{display:flex;gap:4px;flex-wrap:nowrap}
+.word{display:flex;gap:4px;flex-wrap:wrap}
 .cell{display:flex;flex-direction:column;align-items:center;gap:2px}
 .cell .c{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:22px;line-height:1.2}
 .cell .k{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--blue);font-weight:700;line-height:1.1}
@@ -147,7 +147,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 
 <main id="app" class="wrap"></main>
 
-<footer><div class="wrap"><span>__TITOLO__ · escape room di crittografia</span><button class="link" id="profBtn" type="button">Area docente</button></div></footer>
+<footer><div class="wrap"><span>__TITOLO__ · escape room di crittografia</span><span><button class="link" id="homeBtn" type="button" hidden>Ricomincia</button><button class="link" id="profBtn" type="button">Area docente</button></span></div></footer>
 
 <div class="ov" id="prof" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="profT">
   <h2 id="profT">Area docente</h2>
@@ -163,7 +163,7 @@ const ROOMS = DATA.stanze;
 const N = ROOMS.length;
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
-const KEY = 'operazione-zero-v2';
+const KEY = 'operazione-zero-v3';
 const LIMIT = DATA.minuti * 60 * 1000;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -249,7 +249,10 @@ function letterCells(text, room, key) {
     return `<label class="cell"><span class="c">${esc(ch)}</span>${k}${inputCell(room, idx)}</label>`;
   }).join('')}</div>`).join('')}</div>`;
 }
-const codeCells = (codes, room, cls) => `<div class="words"><div class="word" style="flex-wrap:wrap;gap:12px">${codes.map((b, idx) => `<label class="cell ${cls}"><span class="c">${esc(b)}</span>${inputCell(room, idx)}</label>`).join('')}</div></div>`;
+function codeCells(words, room, cls) {
+  let i = 0;
+  return `<div class="words" style="gap:14px 34px">${words.map(w => `<div class="word" style="gap:10px">${w.map(b => `<label class="cell ${cls}"><span class="c">${esc(b)}</span>${inputCell(room, i++)}</label>`).join('')}</div>`).join('')}</div>`;
+}
 const valueTable = (start) => `<div class="tbl">${[...A].map((c, i) => `<span>${c}<small>${i + start}</small></span>`).join('')}</div>`;
 
 function regolo(room, def) {
@@ -298,13 +301,12 @@ const TIPI = {
     tool: `<div class="tool"><h3>Tabella delle lettere</h3><div class="weights"><span>Valori delle colonne:</span><b>16</b><b>8</b><b>4</b><b>2</b><b>1</b></div>${valueTable(1)}</div>`,
   }),
   vigenere: (P, r, R) => ({
-    note: letterCells(P.c, r, P.key),
-    noteTitle: ' <span style="font-weight:600;font-family:Inter;font-size:15px">· in blu la chiave</span>',
+    note: letterCells(P.c, r),
     tool: `<div class="tool"><h3>Quanto vale ogni lettera della chiave</h3>${valueTable(0)}</div>` + regolo(r, 0),
     bind: () => bindRegolo(r, 0),
   }),
   morse: (P, r) => ({
-    note: codeCells(P.morse.map(morseShow), r, 'mor'),
+    note: codeCells(P.morse.map(w => w.map(morseShow)), r, 'mor'),
     tool: `<div class="tool"><h3>Tabella del codice Morse</h3><div class="mtbl">${[...A].map(c => `<span>${c}<small>${morseShow(MORSE[c])}</small></span>`).join('')}</div></div>`,
   }),
   scitala: (P, r) => {
@@ -390,7 +392,7 @@ function renderEnd() {
     </div></section>`;
 }
 
-function render() { header(); if (!st.g) renderStart(); else if (st.solved >= N) renderEnd(); else renderRoom(); }
+function render() { $('#homeBtn').hidden = !st.g; header(); if (!st.g) renderStart(); else if (st.solved >= N) renderEnd(); else renderRoom(); }
 
 // ---------- area docente ----------
 let PIN = '';
@@ -424,6 +426,18 @@ function profPanel() {
 const closeProf = () => { $('#prof').hidden = true; $('#profBtn').focus(); };
 $('#profBtn').addEventListener('click', () => { $('#prof').hidden = false; profLogin(); });
 $('#profClose').addEventListener('click', closeProf);
+// ---------- tasto "Ricomincia" (serve il PIN, così gli studenti non azzerano il tempo) ----------
+$('#homeBtn').addEventListener('click', () => {
+  $('#prof').hidden = false;
+  $('#profBody').innerHTML = `<p>La partita di questo dispositivo verrà cancellata e si tornerà alla schermata iniziale. Inserite il PIN del docente per confermare.</p><form class="row" id="homeF"><input id="homeIn" type="password" aria-label="PIN" autocomplete="off"><button class="btn" type="submit">Azzera e torna all'inizio</button></form><p class="fb no" id="homeFb"></p>`;
+  $('#homeF').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('#homeIn').value.trim().toUpperCase();
+    if (fnv('pin|' + v) !== DATA.pin) { $('#homeFb').textContent = 'PIN non corretto.'; return; }
+    PIN = v; st = fresh(); save(); $('#prof').hidden = true; render(); window.scrollTo(0, 0); $('#profBtn').focus();
+  });
+  $('#homeIn').focus();
+});
 $('#prof').addEventListener('keydown', e => { if (e.key === 'Escape') closeProf(); });
 
 setInterval(tick, 1000);
