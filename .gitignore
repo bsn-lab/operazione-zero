@@ -7,5 +7,9 @@ dist/soluzioni.pdf
 # Materiale delle lezioni (PDF dei capitoli)
 slides/
 
+# Istruzioni per il docente e per Claude Code (restano solo sul computer)
+CLAUDE.md
+README.md
+
 # File di sistema creati dal Mac
 .DS_Store
